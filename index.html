@@ -312,7 +312,7 @@
 (function(){
 "use strict";
 var LS_KEY = "espaco-elisa-speck-v1";
-var VERSION_SEAL = "Versão 29/12 — profissões + duração por serviço";
+var VERSION_SEAL = "Versão 29/12 — perfis por profissão";
 
 var STATUS_LABEL = {agendado:"Agendado",confirmado:"Confirmado",realizado:"Realizado",faltou:"Faltou",cancelado:"Cancelado"};
 var STATUS_STYLE = {
@@ -708,44 +708,78 @@ function contactHtml(client,message,opts){
   return html;
 }
 
-// ---------- state ----------
-function freshState(){
+// ---------- state (perfis por profissão: espaços isolados) ----------
+// Cada profissão tem seu espaço salvo: clientes, agenda, pacotes,
+// valores, serviços e nome da clínica próprios. Trocar de profissão
+// só muda o espaço ativo — nada é apagado nem misturado; voltar
+// mostra tudo como estava. Trial/Premium são do aparelho (licença
+// separada), valem para todos os espaços.
+// `store` é o que fica salvo/backup (todos os perfis); `data` é a
+// visão do espaço ativo que o resto do app lê e escreve.
+function freshProfile(ownerName){
+  return {clinicName:"Minha Clínica",ownerName:ownerName||"Profissional",
+    clients:[],services:[],appointments:[],packages:[],payments:[]};
+}
+function freshStore(){
   // Instalação nova: pergunta a profissão na primeira abertura e só
   // então oferece os serviços de exemplo da profissão escolhida.
-  return {
-    settings:{clinicName:"Minha Clínica",ownerName:"Profissional",profession:null,professionAsked:false},
-    clients:[],services:[],appointments:[],packages:[],payments:[],
-    nextId:{client:1,service:1,appointment:1,package:1,payment:1}
-  };
+  return {version:2,activeProfession:null,professionAsked:false,
+    profiles:{massagem:freshProfile()},
+    nextId:{client:1,service:1,appointment:1,package:1,payment:1}};
 }
-function normalizeState(raw){
-  if(!raw||typeof raw!=="object") return null;
-  var st = freshState();
-  if(raw.settings&&typeof raw.settings==="object"){
-    st.settings.clinicName = String(raw.settings.clinicName||st.settings.clinicName);
-    st.settings.ownerName = String(raw.settings.ownerName||st.settings.ownerName);
-    st.settings.profession = profById(raw.settings.profession) ? raw.settings.profession : null;
-    // Quem já usava (ou backup antigo, sem o campo) não é forçado a
-    // responder: troca a profissão nas Configurações quando quiser.
-    st.settings.professionAsked = typeof raw.settings.professionAsked==="boolean"
-      ? raw.settings.professionAsked : true;
-  }
+function normalizeProfile(raw){
+  var pr = freshProfile();
+  if(!raw||typeof raw!=="object") return pr;
+  var settings = (raw.settings&&typeof raw.settings==="object") ? raw.settings : raw;
+  pr.clinicName = String(settings.clinicName||pr.clinicName);
+  pr.ownerName = String(settings.ownerName||pr.ownerName);
   ["clients","services","appointments","packages","payments"].forEach(function(k){
-    if(Array.isArray(raw[k])) st[k]=raw[k].filter(function(x){return x&&typeof x==="object"&&typeof x.id==="number";});
+    if(Array.isArray(raw[k])) pr[k]=raw[k].filter(function(x){return x&&typeof x==="object"&&typeof x.id==="number";});
   });
   // Backup antigo sem duração: assume 60 min (padrão), sem quebrar nada.
-  st.services.forEach(function(sv){
+  pr.services.forEach(function(sv){
     if(!(Number(sv.durationMin)>=5)) sv.durationMin=60;
     if(typeof sv.priceCents!=="number") sv.priceCents=0;
     if(sv.active===undefined) sv.active=true;
   });
-  st.appointments.forEach(function(a){
+  pr.appointments.forEach(function(a){
     if(!(Number(a.durationMin)>=5)) a.durationMin=60;
   });
+  return pr;
+}
+function normalizeState(raw){
+  if(!raw||typeof raw!=="object") return null;
+  var st = freshStore();
+  st.profiles = {};
+  if(raw.profiles&&typeof raw.profiles==="object"){
+    // Formato novo: backup com todos os espaços.
+    PROFESSIONS.forEach(function(info){
+      if(raw.profiles[info.id]) st.profiles[info.id]=normalizeProfile(raw.profiles[info.id]);
+    });
+    st.activeProfession = profById(raw.activeProfession) ? raw.activeProfession : null;
+    st.professionAsked = typeof raw.professionAsked==="boolean" ? raw.professionAsked : true;
+  }else{
+    // Formato antigo (perfil único): os dados pertencem à profissão
+    // que ela já tinha escolhido, ou Massagem (padrão de quem veio
+    // da versão antiga sem profissão definida). Nada muda de lugar.
+    var oldSettings = (raw.settings&&typeof raw.settings==="object") ? raw.settings : {};
+    var pid = profById(oldSettings.profession) ? oldSettings.profession : "massagem";
+    st.profiles[pid] = normalizeProfile(raw);
+    st.activeProfession = profById(oldSettings.profession) ? oldSettings.profession : null;
+    // Quem já usava (ou backup antigo, sem o campo) não é forçado a
+    // responder: troca a profissão nas Configurações quando quiser.
+    st.professionAsked = typeof oldSettings.professionAsked==="boolean"
+      ? oldSettings.professionAsked : true;
+  }
+  if(!st.profiles[st.activeProfession||"massagem"])
+    st.profiles[st.activeProfession||"massagem"]=freshProfile();
   st.nextId = {client:1,service:1,appointment:1,package:1,payment:1};
   var map={client:"clients",service:"services",appointment:"appointments",package:"packages",payment:"payments"};
   Object.keys(map).forEach(function(k){
-    var max = st[map[k]].reduce(function(m,x){return Math.max(m,x.id);},0);
+    var max=0;
+    Object.keys(st.profiles).forEach(function(pid){
+      st.profiles[pid][map[k]].forEach(function(x){ if(x.id>max) max=x.id; });
+    });
     var saved = raw.nextId&&typeof raw.nextId[k]==="number"?raw.nextId[k]:0;
     st.nextId[k]=Math.max(max+1,saved,1);
   });
@@ -756,10 +790,40 @@ function loadState(){
     var raw = localStorage.getItem(LS_KEY);
     if(raw){ var parsed=normalizeState(JSON.parse(raw)); if(parsed) return parsed; }
   }catch(e){}
-  return freshState();
+  return freshStore();
 }
-var data = loadState();
-function save(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(data)); }catch(e){} }
+var store = loadState();
+var data = null;
+function activeProfileId(){ return store.activeProfession||"massagem"; }
+function ensureProfile(id){
+  if(!store.profiles[id]){
+    var owner = data&&data.settings ? data.settings.ownerName : "Profissional";
+    store.profiles[id]=freshProfile(owner);
+  }
+  return store.profiles[id];
+}
+function bindActive(){
+  var pr = ensureProfile(activeProfileId());
+  data = {
+    settings:{clinicName:pr.clinicName,ownerName:pr.ownerName,
+      profession:store.activeProfession,professionAsked:store.professionAsked},
+    clients:pr.clients,services:pr.services,appointments:pr.appointments,
+    packages:pr.packages,payments:pr.payments,nextId:store.nextId
+  };
+}
+function syncActive(){
+  if(!data) return;
+  var pr = ensureProfile(activeProfileId());
+  pr.clinicName=data.settings.clinicName;
+  pr.ownerName=data.settings.ownerName;
+  pr.clients=data.clients; pr.services=data.services;
+  pr.appointments=data.appointments; pr.packages=data.packages;
+  pr.payments=data.payments;
+  store.nextId=data.nextId;
+  store.professionAsked=!!data.settings.professionAsked;
+}
+bindActive();
+function save(){ syncActive(); try{ localStorage.setItem(LS_KEY,JSON.stringify(store)); }catch(e){} }
 save();
 
 var ui = {
@@ -822,8 +886,11 @@ function deleteServiceOp(id){
 }
 function setProfessionOp(id,addExamples){
   var info=profById(id); if(!info) return 0;
-  data.settings.profession=id;
-  data.settings.professionAsked=true;
+  syncActive();
+  ensureProfile(id);
+  store.activeProfession=id;
+  store.professionAsked=true;
+  bindActive();
   var added=0;
   if(addExamples){
     var names={};
@@ -1462,14 +1529,32 @@ function render(){
 function professionPickerHtml(decideLater){
   var pending=profById(ui.professionPending);
   if(pending){
+    var isCurrent=data.settings.profession===pending.id;
+    var savedProfile=store.profiles[pending.id]||null;
+    // Espaço já criado e com serviços: só abrir — tudo volta como estava.
+    if(savedProfile&&!isCurrent&&savedProfile.services.length>0){
+      var htmlSaved='<div class="prof-stack">';
+      htmlSaved+='<p style="margin:0;font-size:15.5px;line-height:1.55">Você já tem um espaço de <b>'+
+        esc(pending.label)+'</b> salvo'+(savedProfile.clinicName?' (<b>'+esc(savedProfile.clinicName)+'</b>)':'')+
+        ', com '+savedProfile.clients.length+' cliente(s) e '+savedProfile.services.length+
+        ' serviço(s). Ao abrir, aparece só o que é de '+esc(pending.label)+
+        ' — e o espaço atual continua salvo, do jeitinho que está.</p>';
+      htmlSaved+='<button type="button" class="primary" data-act="prof-save" data-examples="0">'+
+        icon("check",18)+' Abrir espaço de '+esc(pending.label)+'</button>';
+      htmlSaved+='<button type="button" class="delete-link" style="color:var(--dim)" data-act="prof-back">'+
+        'Voltar e escolher outra</button></div>';
+      return htmlSaved;
+    }
+    // Espaço novo (ou ainda sem serviços): começa limpo, exemplos opcionais.
     var names={};
-    data.services.forEach(function(sv){ names[String(sv.name||"").trim().toLowerCase()]=true; });
+    if(isCurrent) data.services.forEach(function(sv){ names[String(sv.name||"").trim().toLowerCase()]=true; });
     var fresh=pending.examples.filter(function(ex){return !names[ex.name.toLowerCase()];});
     var html='<div class="prof-stack">';
     html+='<p style="margin:0;font-size:15.5px;line-height:1.55"><b>'+esc(pending.label)+
-      '</b> — quer que eu já deixe estes serviços de exemplo cadastrados, com a duração '+
+      '</b> — '+(isCurrent?'você já está neste espaço.':'este espaço começa limpo, só com o que é desta profissão.')+
+      ' Quer que eu já deixe estes serviços de exemplo cadastrados, com a duração '+
       'típica de cada um? O preço entra zerado pra você colocar o seu. '+
-      'Nada do que você já cadastrou é apagado.</p>';
+      'Nada dos seus outros espaços é apagado nem misturado.</p>';
     html+='<ul class="prof-examples">'+pending.examples.map(function(ex){
       return '<li><span>'+esc(ex.name)+
         (names[ex.name.toLowerCase()]?' <span class="muted">(já cadastrado)</span>':"")+
@@ -1478,9 +1563,9 @@ function professionPickerHtml(decideLater){
     if(fresh.length===0)
       html+='<p class="prof-note">Todos já estão cadastrados — nada será duplicado.</p>';
     html+='<button type="button" class="primary" data-act="prof-save" data-examples="1">'+
-      icon("check",18)+' '+(fresh.length>0?"Adicionar exemplos e salvar":"Salvar profissão")+'</button>';
+      icon("check",18)+' '+(fresh.length>0?"Adicionar exemplos e abrir espaço":"Abrir espaço")+'</button>';
     html+='<button type="button" class="ghost wfull" data-act="prof-save" data-examples="0">'+
-      'Só salvar, sem exemplos</button>';
+      'Abrir sem exemplos</button>';
     html+='<button type="button" class="delete-link" style="color:var(--dim)" data-act="prof-back">'+
       'Voltar e escolher outra</button></div>';
     return html;
@@ -1488,13 +1573,17 @@ function professionPickerHtml(decideLater){
   var html='<div class="prof-stack"><div class="prof-grid" role="group" aria-label="Escolha a sua profissão">';
   html+=PROFESSIONS.map(function(info){
     var selected=data.settings.profession===info.id;
+    var saved=!!store.profiles[info.id];
     return '<button type="button" aria-pressed="'+selected+'" class="prof-btn'+(selected?" on":"")+
-      '" data-act="prof-pick" data-prof="'+info.id+'">'+esc(info.label)+'</button>';
+      '" data-act="prof-pick" data-prof="'+info.id+'">'+esc(info.label)+
+      '<span style="display:block;font-size:12px;font-weight:500;opacity:.75">'+
+      (selected?"espaço atual":saved?"espaço salvo":"espaço novo")+'</span></button>';
   }).join("");
   html+='</div>';
-  html+='<p class="prof-note">O app se adapta: serviços de exemplo com a duração típica e as '+
-    'palavras certas (sessões, atendimentos, treinos). Escolheu errado ou mudou de área? '+
-    'Troca depois em <b>Configurações → Minha profissão</b>, sem perder nada.</p>';
+  html+='<p class="prof-note"><b>Cada profissão tem seu espaço separado. '+
+    'Seus dados ficam salvos e voltam quando você trocar de volta.</b> '+
+    'Clientes, agenda, pacotes, valores, serviços e o nome do espaço são de '+
+    'cada profissão, sem misturar. O Premium vale para todos os espaços.</p>';
   if(decideLater)
     html+='<button type="button" class="ghost wfull" data-act="prof-later">Decidir depois</button>';
   html+='</div>';
@@ -1714,9 +1803,9 @@ function settingsFormHtml(){
   var html='<form class="sheet-form" data-form="settings">';
   var currentProf=profById(data.settings.profession);
   html+='<div class="backup-box"><h3>Minha profissão</h3>'+
-    '<p>'+(currentProf?('Hoje: <b>'+esc(currentProf.label)+'</b>. '):"Ainda não definida. ")+
-    'Troque quando quiser — grátis, sem perder nada. Ao trocar, ofereço os serviços '+
-    'de exemplo da profissão nova; os seus continuam aqui.</p>'+
+    '<p>'+(currentProf?('Espaço atual: <b>'+esc(currentProf.label)+'</b>. '):"Ainda não definida. ")+
+    'Cada profissão tem seu espaço separado. Seus dados ficam salvos e voltam '+
+    'quando você trocar de volta — grátis, sem perder nada.</p>'+
     professionPickerHtml(false)+'</div>';
   if(premium){
     html+=fieldHtml("Nome da clínica",inputHtml(f,"clinicName",'aria-label="Nome da clínica"'));
@@ -1738,7 +1827,7 @@ function settingsFormHtml(){
     (premium?"Premium — ver planos e ativar código":"Conhecer o Premium e ativar código")+'</button>';
   html+='<button type="button" class="ghost wfull" data-act="open-tutorial">'+icon("book",16)+' Tutorial / Como usar</button>';
   html+='<div class="backup-box"><h3>Backup dos dados</h3>'+
-    '<p>Os dados ficam salvos neste aparelho. Exporte o backup de vez em quando e guarde o arquivo — se trocar de celular, é só importar aqui.</p>'+
+    '<p>Os dados ficam salvos neste aparelho. O backup leva todos os espaços (todas as profissões). Exporte de vez em quando e guarde o arquivo — se trocar de celular, é só importar aqui.</p>'+
     '<div class="backup-actions">'+
     '<button type="button" class="ghost" data-act="backup-export">Exportar backup</button>'+
     '<button type="button" class="ghost" data-act="backup-import">Importar backup</button>'+
@@ -2058,7 +2147,7 @@ function tutorialSteps(){
   var pr = prof();
   return [
   {tag: "Grátis", icon: "home", title: "Bem-vinda à Agenda Beleza",
-   text: cap(pr.clients) + ", agenda, pacotes e serviços são grátis, sem prazo. Na tela inicial você vê o próximo atendimento e a agenda do dia. Funciona para massagem, manicure, cabelo, estética, personal e mais — a profissão você escolhe e pode trocar nas Configurações."},
+   text: cap(pr.clients) + ", agenda, pacotes e serviços são grátis, sem prazo. Na tela inicial você vê o próximo atendimento e a agenda do dia. Funciona para massagem, manicure, cabelo, estética, personal e mais — cada profissão tem seu espaço separado e salvo; troque nas Configurações e seus dados voltam quando trocar de volta."},
   {tag: "Grátis", icon: "users", title: cap(pr.clients) + " e serviços",
    text: "Cadastre suas " + pr.clients + " (com aniversário e observações) e os serviços que você oferece, cada um com a sua duração e preço — " + pr.unit + " de 20, 45, 60, 90 minutos, do seu jeito. Ao lado do telefone ficam os ícones de WhatsApp, já com mensagem pronta, e de ligar."},
   {tag: "Grátis", icon: "calendar", title: "Agenda sem esforço",
@@ -2201,7 +2290,8 @@ function openSettingsSheet(){
 function closeSheet(){ui.sheet=null;render();}
 // ---------- backup ----------
 function exportBackup(){
-  var payload={app:"agenda-beleza",exportedAt:new Date().toISOString(),data:data};
+  syncActive();
+  var payload={app:"agenda-beleza",exportedAt:new Date().toISOString(),data:store};
   var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   var url=URL.createObjectURL(blob);
   var a=document.createElement("a");
@@ -2221,12 +2311,19 @@ function importBackupFile(file){
       var raw=parsed&&parsed.data?parsed.data:parsed;
       var restored=normalizeState(raw);
       if(!restored) throw new Error("invalid");
+      var totals={clients:0,appointments:0,packages:0,spaces:0};
+      Object.keys(restored.profiles).forEach(function(pid){
+        totals.spaces++;
+        totals.clients+=restored.profiles[pid].clients.length;
+        totals.appointments+=restored.profiles[pid].appointments.length;
+        totals.packages+=restored.profiles[pid].packages.length;
+      });
       askConfirm("Importar backup?",
         "Isso substitui todos os dados atuais do aparelho pelos dados do arquivo ("+
-        restored.clients.length+" clientes, "+restored.appointments.length+" agendamentos, "+
-        restored.packages.length+" pacotes). Não dá para desfazer.",
+        totals.spaces+" espaço(s), "+totals.clients+" clientes, "+totals.appointments+
+        " agendamentos, "+totals.packages+" pacotes). Não dá para desfazer.",
         "Importar",function(){
-          data=restored; save();
+          store=restored; bindActive(); save();
           ui.sheet=null; ui.selectedClientId=null; ui.tab="inicio";
           notify("Backup importado. Dados restaurados neste aparelho.");
         });
@@ -2400,10 +2497,15 @@ document.addEventListener("click",function(ev){
     var withExamples=el.getAttribute("data-examples")==="1";
     var added=setProfessionOp(profId,withExamples);
     ui.professionPending=null;
+    ui.selectedClientId=null; ui.search="";
+    if(ui.sheet&&ui.sheet.kind==="settings"){
+      ui.sheet.f.clinicName=data.settings.clinicName;
+      ui.sheet.f.ownerName=data.settings.ownerName;
+    }
     var profLabel=(profById(profId)||{}).label||"";
     notify(withExamples&&added>0
-      ? "Profissão definida: "+profLabel+". "+added+" serviço(s) de exemplo adicionado(s) — ajuste os valores na aba Serviços."
-      : "Profissão definida: "+profLabel+".");
+      ? "Espaço de "+profLabel+" aberto. "+added+" serviço(s) de exemplo adicionado(s) — ajuste os valores na aba Serviços."
+      : "Espaço de "+profLabel+" aberto. Seus outros espaços continuam salvos.");
   }
   else if(act==="duration-chip"){
     if(ui.sheet){ ui.sheet.f.duration=el.getAttribute("data-n"); render(); }
