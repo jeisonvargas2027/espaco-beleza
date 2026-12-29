@@ -128,6 +128,15 @@
   .input{width:100%;min-width:0;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:11px 14px;min-height:46px;font-size:16px;color:var(--text);outline:none}
   .input:focus{border-color:var(--accent)}
   .input.with-icon{padding-left:44px}
+  .desc-wrap{position:relative}
+  .desc-wrap .input{padding-right:48px}
+  .desc-toggle{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;color:var(--dim);display:flex;align-items:center;justify-content:center;border-radius:999px}
+  .desc-list{margin-top:6px;max-height:288px;overflow-y:auto;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:6px}
+  .desc-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;border:0;background:none;padding:12px 14px;min-height:46px;border-radius:12px;font-size:16px;color:var(--text);text-align:left}
+  .desc-opt.sel{background:var(--accent-soft);font-weight:600}
+  .desc-opt .price{flex:0 0 auto;font-size:14px;font-weight:600;color:var(--accent)}
+  .desc-opt.new{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);border-radius:0 0 12px 12px;font-weight:600;color:var(--accent);justify-content:flex-start;gap:8px}
+  .desc-empty{margin:0;padding:10px 14px;font-size:14px;color:var(--dim)}
   .input:disabled{opacity:.55}
   textarea.input{min-height:0;resize:vertical}
   .field-label{display:block;font-size:14px;font-weight:500;color:var(--dim);margin-bottom:6px}
@@ -312,7 +321,7 @@
 (function(){
 "use strict";
 var LS_KEY = "espaco-elisa-speck-v1";
-var VERSION_SEAL = "Versão 29/12 — lançamento com tipos prontos";
+var VERSION_SEAL = "Versão 29/12 — tipos no campo descrição";
 
 var STATUS_LABEL = {agendado:"Agendado",confirmado:"Confirmado",realizado:"Realizado",faltou:"Faltou",cancelado:"Cancelado"};
 var STATUS_STYLE = {
@@ -668,6 +677,7 @@ var ICONS = {
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
   chevL:'<path d="m14.5 5.5-6 6.5 6 6.5"/>',
   chevR:'<path d="m9.5 5.5 6 6.5-6 6.5"/>',
+  chevD:'<path d="m5.5 9.5 6.5 6 6.5-6"/>',
   trash:'<path d="M4.5 6.5h15M9.5 6V4h5v2M6.5 6.5l1 13.5h9l1-13.5"/>',
   alert:'<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -1775,27 +1785,47 @@ function packageFormHtml(){
 function paymentFormHtml(){
   var sh=ui.sheet,f=sh.f;
   var html='<form class="sheet-form" data-form="payment">';
-  // Lançamento manual: tipos/serviços já cadastrados neste espaço vêm
-  // prontos para tocar e preencher descrição + valor (editável depois,
-  // sem alterar o cadastro). O "+" cadastra um tipo novo sem sair do
-  // lançamento. Descrição livre continua valendo.
+  // Lançamento manual: os tipos/serviços já cadastrados neste espaço
+  // ficam DENTRO do próprio campo Descrição (lista suspensa do campo,
+  // sem chips/botões flutuantes acima). Escolher preenche descrição +
+  // valor (editável depois, sem alterar o cadastro); "+ Novo tipo"
+  // fica dentro da mesma lista e cadastra sem sair do lançamento.
+  // Descrição livre continua valendo.
   var manual=!sh.id&&!(sh.preset&&(sh.preset.packageId||sh.preset.appointmentId||sh.preset.description));
   if(manual){
     var services=activeServices(null);
-    var chips=services.map(function(s){
-      var sel=Number(f.payTypeId)===s.id&&f.description===s.name;
-      return '<button type="button" aria-pressed="'+sel+'" class="chip'+(sel?" accent":"")+
-        '" data-act="pay-type" data-id="'+s.id+'" aria-label="Usar tipo '+esc(s.name)+
-        (s.priceCents>0?", "+fmtMoney(s.priceCents):"")+'">'+esc(s.name)+
-        (s.priceCents>0?" · "+fmtMoney(s.priceCents):"")+'</button>';
-    }).join("");
-    chips+='<button type="button" class="chip soft" aria-expanded="'+!!f.addingType+
-      '" aria-label="Adicionar novo tipo" data-act="pay-new-type-toggle">'+icon("plus",15)+' Novo tipo</button>';
-    var typesHtml='<div class="chips" role="group" aria-label="Tipos cadastrados">'+chips+'</div>';
-    if(services.length===0&&!f.addingType)
-      typesHtml+='<p class="form-hint" style="margin-top:6px">Nenhum tipo cadastrado ainda neste espaço. Toque em “+ Novo tipo” para cadastrar o primeiro — ou escreva a descrição livre abaixo.</p>';
+    var q=String(f.description||"").trim().toLowerCase();
+    var exact=services.some(function(s){return String(s.name||"").trim().toLowerCase()===q;});
+    var options=(!q||exact)?services:services.filter(function(s){
+      return String(s.name||"").toLowerCase().indexOf(q)>=0;});
+    var descHtml='<div class="desc-wrap" id="pay-desc-wrap">'+
+      '<input class="input" id="pay-description" data-f="description" role="combobox" aria-expanded="'+!!f.descOpen+
+      '" aria-controls="descricao-tipos" autocomplete="off" aria-label="Descrição do lançamento"'+
+      ' placeholder="Escolha um tipo ou escreva livremente..." value="'+esc(f.description)+'" />'+
+      '<button type="button" class="desc-toggle" data-act="pay-desc-toggle" aria-expanded="'+!!f.descOpen+
+      '" aria-label="'+(f.descOpen?"Fechar lista de tipos":"Abrir lista de tipos cadastrados")+'">'+icon("chevD",20)+'</button>';
+    if(f.descOpen){
+      descHtml+='<div class="desc-list" id="descricao-tipos" role="listbox" aria-label="Tipos cadastrados">';
+      descHtml+=options.map(function(s){
+        var sel=Number(f.payTypeId)===s.id&&f.description===s.name;
+        return '<button type="button" role="option" aria-selected="'+sel+'" class="desc-opt'+(sel?" sel":"")+
+          '" data-act="pay-type" data-id="'+s.id+'" aria-label="Usar tipo '+esc(s.name)+
+          (s.priceCents>0?", "+fmtMoney(s.priceCents):"")+'"><span>'+esc(s.name)+'</span>'+
+          (s.priceCents>0?'<span class="price">'+fmtMoney(s.priceCents)+'</span>':"")+'</button>';
+      }).join("");
+      if(services.length===0)
+        descHtml+='<p class="desc-empty">Nenhum tipo cadastrado ainda neste espaço — cadastre o primeiro ou escreva a descrição livre.</p>';
+      else if(options.length===0)
+        descHtml+='<p class="desc-empty">Nenhum tipo com esse nome — pode lançar assim mesmo ou cadastrar como novo tipo.</p>';
+      descHtml+='<button type="button" role="option" aria-selected="false" class="desc-opt new"'+
+        ' aria-label="Adicionar novo tipo" data-act="pay-new-type-toggle">'+icon("plus",17)+' Novo tipo</button>';
+      descHtml+='</div>';
+    }
+    descHtml+='</div>'+
+      '<p class="form-hint" style="margin-top:6px">Toque no campo para escolher um tipo cadastrado deste espaço — ou escreva livremente, ex.: venda de óleo.</p>';
+    html+=fieldHtml("Descrição *",descHtml);
     if(f.addingType){
-      typesHtml+='<div class="backup-box" style="margin-top:12px"><h3 style="margin:0">Novo tipo</h3>'+
+      html+='<div class="backup-box"><h3 style="margin:0">Novo tipo</h3>'+
         fieldHtml("Nome do tipo *",inputHtml(f,"newTypeName",
           'aria-label="Nome do novo tipo" placeholder="Ex.: '+esc(prof().examples[0].name)+'" autofocus'))+
         '<div><span class="field-label">Duração rápida</span><div class="chips">'+
@@ -1815,10 +1845,10 @@ function paymentFormHtml(){
         '<button type="button" class="ghost" data-act="pay-new-type-cancel">Cancelar</button>'+
         '</div></div>';
     }
-    html+=fieldHtml("Tipos cadastrados — toque para preencher",typesHtml);
+  }else{
+    html+=fieldHtml("Descrição *",inputHtml(f,"description",
+      'aria-label="Descrição do lançamento" placeholder="Ex.: Sessão avulsa, venda de óleo..."'));
   }
-  html+=fieldHtml("Descrição *",inputHtml(f,"description",
-    'aria-label="Descrição do lançamento" placeholder="Ex.: Sessão avulsa, venda de óleo..."'));
   html+='<div class="grid2">';
   html+=fieldHtml("Valor (R$) *",inputHtml(f,"amount",'aria-label="Valor em reais" placeholder="120,00" inputmode="decimal"'));
   html+=fieldHtml("Forma de pagamento",selectHtml(f,"method",methodOptions(),'aria-label="Forma de pagamento"'));
@@ -2321,7 +2351,7 @@ function openPaymentSheet(payment,preset){
     clientId:payment?(payment.clientId||0):(preset.clientId||0),
     method:payment?payment.method:"pix",
     status:payment?payment.status:"pago",
-    payTypeId:0,addingType:false,newTypeName:"",newTypePrice:"",newTypeDuration:"60",
+    payTypeId:0,addingType:false,descOpen:false,newTypeName:"",newTypePrice:"",newTypeDuration:"60",
     date:payment?(payment.paidAt||payment.dueDate||todayStr()):todayStr()}};
   render();
 }
@@ -2336,7 +2366,7 @@ function saveNewTypeFromPayment(){
   if(existing){
     f.payTypeId=existing.id; f.description=existing.name;
     if(existing.priceCents>0) f.amount=moneyInput(existing.priceCents);
-    f.addingType=false; sh.error="";
+    f.addingType=false; f.descOpen=false; sh.error="";
     notify("Esse tipo já estava cadastrado — selecionado.");
     return;
   }
@@ -2349,7 +2379,7 @@ function saveNewTypeFromPayment(){
   var created=data.services[data.services.length-1];
   f.payTypeId=created?created.id:0; f.description=name;
   if(cents>0) f.amount=moneyInput(cents);
-  f.addingType=false; f.newTypeName=""; f.newTypePrice=""; f.newTypeDuration="60"; sh.error="";
+  f.addingType=false; f.descOpen=false; f.newTypeName=""; f.newTypePrice=""; f.newTypeDuration="60"; sh.error="";
   notify("Tipo cadastrado e selecionado.");
 }
 function openSettingsSheet(){
@@ -2556,9 +2586,15 @@ document.addEventListener("click",function(ev){
   else if(act==="mark-paid"&&!isPremium()) openPremiumSheet();
   else if(act==="mark-paid"){ markPaymentPaidOp(id); notify("Recebimento registrado. Obrigada!"); }
   else if(act==="pay-status"){ ui.sheet.f.status=el.getAttribute("data-status"); render(); }
+  else if(act==="pay-desc-toggle"){
+    ui.sheet.f.descOpen=!ui.sheet.f.descOpen;
+    render();
+    if(ui.sheet.f.descOpen){ var di=document.getElementById("pay-description"); if(di) di.focus(); }
+  }
   else if(act==="pay-type"){
     var svc=byId(data.services,id);
     if(svc){
+      ui.sheet.f.descOpen=false;
       ui.sheet.f.payTypeId=svc.id;
       ui.sheet.f.description=svc.name;
       if(svc.priceCents>0) ui.sheet.f.amount=moneyInput(svc.priceCents);
@@ -2567,9 +2603,13 @@ document.addEventListener("click",function(ev){
     }
   }
   else if(act==="pay-new-type-toggle"){
-    ui.sheet.f.addingType=!ui.sheet.f.addingType;
-    if(ui.sheet.f.addingType&&!ui.sheet.f.newTypeName&&ui.sheet.f.description.trim())
-      ui.sheet.f.newTypeName=ui.sheet.f.description.trim();
+    ui.sheet.f.descOpen=false;
+    ui.sheet.f.addingType=true;
+    var typed=ui.sheet.f.description.trim();
+    var isType=activeServices(null).some(function(s){
+      return String(s.name||"").trim().toLowerCase()===typed.toLowerCase();});
+    if(!ui.sheet.f.newTypeName&&typed&&!isType)
+      ui.sheet.f.newTypeName=typed;
     render();
   }
   else if(act==="pay-new-type-duration"){ ui.sheet.f.newTypeDuration=el.getAttribute("data-n"); render(); }
@@ -2634,7 +2674,36 @@ document.addEventListener("input",function(ev){
     if(ui.sheet.kind==="payment"&&el.getAttribute("data-f")==="description"){
       var selSvc=byId(data.services,Number(ui.sheet.f.payTypeId));
       if(selSvc&&el.value!==selSvc.name) ui.sheet.f.payTypeId=0;
+      if(el.id==="pay-description"){
+        // Filtra a lista do próprio campo enquanto digita, sem perder o foco.
+        ui.sheet.f.descOpen=true;
+        var dpos=el.selectionStart;
+        render();
+        var dagain=document.getElementById("pay-description");
+        if(dagain){ dagain.focus(); try{dagain.setSelectionRange(dpos,dpos);}catch(e){} }
+      }
     }
+  }
+});
+document.addEventListener("focusin",function(ev){
+  if(ev.target&&ev.target.id==="pay-description"&&ui.sheet&&ui.sheet.kind==="payment"&&!ui.sheet.f.descOpen){
+    ui.sheet.f.descOpen=true;
+    var pos=ev.target.selectionStart;
+    render();
+    var again=document.getElementById("pay-description");
+    if(again){ again.focus(); try{again.setSelectionRange(pos,pos);}catch(e){} }
+  }
+});
+document.addEventListener("focusout",function(ev){
+  if(ev.target&&ev.target.id==="pay-description"&&ui.sheet&&ui.sheet.kind==="payment"&&ui.sheet.f.descOpen){
+    var wrap=document.getElementById("pay-desc-wrap");
+    if(wrap&&ev.relatedTarget&&wrap.contains(ev.relatedTarget)) return;
+    setTimeout(function(){
+      var w=document.getElementById("pay-desc-wrap");
+      if(ui.sheet&&ui.sheet.kind==="payment"&&ui.sheet.f.descOpen&&(!w||!w.contains(document.activeElement))){
+        ui.sheet.f.descOpen=false; render();
+      }
+    },120);
   }
 });
 document.addEventListener("change",function(ev){
