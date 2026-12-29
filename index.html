@@ -8,14 +8,14 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="Espaço Elisa" />
+<meta name="apple-mobile-web-app-title" content="Agenda Beleza" />
 <meta name="author" content="Jeison Vargas" />
 <!-- PWA instalável: manifesto e ícones PNG externos (mesma pasta no
      GitHub Pages). Ícone: flor de lótus dourada e creme sobre verde. -->
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="manifest" href="manifest.webmanifest" />
-<title>Espaço Elisa Speck</title>
+<title>Agenda Beleza</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
@@ -190,7 +190,82 @@
   .backup-box p{margin:0;font-size:14px;color:var(--dim)}
   .backup-actions{display:flex;gap:8px;flex-wrap:wrap}
   .backup-actions .ghost{flex:1}
-  @media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+  /* ---------- Premium / trial / tutorial ---------- */
+  .banner{display:flex;align-items:center;gap:8px;border-radius:16px;padding:12px 14px;margin:0 0 16px;
+    background:var(--accent-soft);color:var(--accent);font-size:14px}
+  .banner.warn{background:var(--alert-soft);color:var(--alert)}
+  .banner span{flex:1;min-width:0}
+  .banner-cta{flex:0 0 auto;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);
+    padding:8px 14px;min-height:40px;font-size:13px;font-weight:700}
+  .banner.warn .banner-cta{background:var(--alert);color:#fff}
+  .banner-close{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:32px;height:32px;
+    border:0;border-radius:999px;background:transparent;color:inherit}
+  .locked-card{display:flex;flex-direction:column;align-items:center;gap:10px;border:1px dashed var(--gold);
+    border-radius:24px;background:var(--surface);padding:28px 22px;text-align:center;margin-top:16px}
+  .locked-ico{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:999px;
+    background:#f2e7d3;color:#8a6a33}
+  .locked-title{margin:0;font-size:24px;font-weight:600}
+  .locked-text{margin:0;max-width:360px;font-size:14px;color:var(--dim);line-height:1.55}
+  .locked-card .primary,.locked-card .ghost{width:100%;max-width:340px}
+  .premium-sheet{display:flex;flex-direction:column;gap:16px}
+  .status-box{display:flex;align-items:center;gap:10px;border-radius:16px;padding:14px 16px;margin:0;font-size:15px}
+  .status-box .sub{display:block;font-size:13px;font-weight:500;margin-top:2px}
+  .status-box.ok{background:var(--accent-soft);color:var(--accent)}
+  .status-box.warn{background:var(--alert-soft);color:var(--alert)}
+  .trial-box{border-radius:20px;padding:18px;text-align:center;color:#fff;
+    background:linear-gradient(140deg,var(--hero-1),var(--hero-3))}
+  .trial-box .trial-title{margin:0;font-size:26px;font-weight:600}
+  .trial-box p{margin:8px 0 14px;font-size:14px;color:rgba(255,255,255,.88);line-height:1.55}
+  .trial-box .primary{background:#fff;color:#2e4a3a}
+  .premium-intro{margin:0;font-size:15px;line-height:1.55}
+  .feature-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .feature-list li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+  .feature-list svg{flex:0 0 auto;margin-top:2px;color:var(--accent)}
+  .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:480px){.plan-grid{grid-template-columns:1fr}}
+  .plan-card{border:1px solid var(--border);border-radius:20px;background:var(--surface);
+    padding:18px;display:flex;flex-direction:column;gap:4px}
+  .plan-card.destaque{border:2px solid var(--gold)}
+  .plan-tag{align-self:flex-start;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;
+    letter-spacing:.04em;text-transform:uppercase;background:#f2e7d3;color:#8a6a33}
+  .plan-tag.alt{background:var(--accent-soft);color:var(--accent)}
+  .plan-name{margin:6px 0 0;font-size:24px;font-weight:600}
+  .plan-price{margin:0;font-size:34px;font-weight:700;line-height:1.05}
+  .plan-per{font-size:16px;font-weight:600;color:var(--dim)}
+  .plan-detail{margin:4px 0 12px;font-size:13.5px;color:var(--dim);line-height:1.5;flex:1}
+  .plan-cta{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;
+    background:#1da851;color:#fff;text-decoration:none;padding:12px 14px;min-height:48px;
+    font-size:15px;font-weight:700;text-align:center}
+  .steps-box{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:18px}
+  .steps-box h3{margin:0 0 10px;font-size:17px}
+  .steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px;font-size:14.5px;line-height:1.5}
+  .mini-btn{border:1px solid var(--border);background:var(--surface-alt);color:var(--text);
+    border-radius:999px;padding:5px 12px;min-height:34px;font-size:12.5px;font-weight:700;vertical-align:1px}
+  .device-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;
+    border-radius:14px;background:var(--surface-alt);padding:12px 14px;font-size:14px}
+  .device-box strong{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;letter-spacing:.1em}
+  .report-row{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:13.5px}
+  .report-label{flex:0 0 34px;text-transform:capitalize;color:var(--dim);font-weight:600}
+  .report-bar{flex:1;height:12px;border-radius:999px;background:var(--surface-alt);overflow:hidden}
+  .report-bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+  .report-value{flex:0 0 auto;font-weight:700;font-variant-numeric:tabular-nums}
+  .report-line{display:flex;justify-content:space-between;gap:12px;margin:6px 0 0;font-size:14.5px}
+  .tutorial-overlay{z-index:70;align-items:center;padding:16px}
+  .tutorial-sheet{border-radius:28px;max-width:480px;text-align:center}
+  .tutorial-progress{height:6px;border-radius:999px;background:var(--surface-alt);overflow:hidden}
+  .tutorial-progress i{display:block;height:100%;border-radius:999px;background:var(--gold);transition:width .25s}
+  .tutorial-count{margin:12px 0 0;font-size:13px;color:var(--dim);font-weight:600}
+  .tutorial-tag{color:#8a6a33;text-transform:uppercase;letter-spacing:.06em}
+  .tutorial-ico{display:flex;align-items:center;justify-content:center;width:68px;height:68px;margin:16px auto 0;
+    border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .tutorial-title{margin:14px 0 0;font-size:30px;font-weight:600;line-height:1.15}
+  .tutorial-text{margin:10px auto 0;max-width:380px;font-size:15.5px;line-height:1.6;color:var(--dim)}
+  .tutorial-check{justify-content:center;margin-top:18px}
+  .tutorial-actions{display:flex;gap:10px;margin-top:16px}
+  .tutorial-actions .ghost{flex:0 0 auto}
+  .tutorial-next{flex:1}
+  .tab-lock{display:inline-flex;vertical-align:-2px;margin-left:3px;color:var(--gold)}
+  @media (prefers-reduced-motion:reduce){.bar>i,.tutorial-progress i{transition:none}}
 </style>
 </head>
 <body>
@@ -199,7 +274,7 @@
 (function(){
 "use strict";
 var LS_KEY = "espaco-elisa-speck-v1";
-var VERSION_SEAL = "Versão 29/12 — ícones WhatsApp e ligar";
+var VERSION_SEAL = "Versão 29/12 — Agenda Beleza";
 
 var STATUS_LABEL = {agendado:"Agendado",confirmado:"Confirmado",realizado:"Realizado",faltou:"Faltou",cancelado:"Cancelado"};
 var STATUS_STYLE = {
@@ -219,7 +294,197 @@ var EXAMPLE_SERVICES = [
   {name:"Reflexologia Podal",durationMin:40,priceCents:9000,description:"Exemplo editável — ajuste duração e valor."},
   {name:"Massagem com Pedras Quentes",durationMin:75,priceCents:18000,description:"Exemplo editável — ajuste duração e valor."}
 ];
-var NAME_SUGGESTIONS = ["Espaço Elisa Speck","Elisa Bem-Estar","Essência Elisa — Massoterapia","Toque de Elisa","Elisa Massoterapia & Bem-Estar","Serena — Massagem & Bem-Estar"];
+var NAME_SUGGESTIONS = ["Minha Clínica","Espaço Beleza","Essência — Massoterapia","Toque de Beleza","Serena — Massagem & Bem-Estar","Studio Beleza"];
+
+
+// ---------- licença Premium + trial ----------
+// Trial de degustação das funções Premium, só no aparelho (sem nuvem,
+// sem cartão, sem cadastro). Pra baixar o prazo depois (ex.: 7 dias),
+// muda só esta constante: quem já começou mantém a data de fim gravada
+// e quem pagou não é afetado.
+var TRIAL_DAYS = 14;
+var MENSAL_DAYS = 30;
+var PREMIUM_PIX_KEY = "jeisonv@feevale.br";
+var PREMIUM_WHATS_NUMBER = "5551994565454"; // Jeison Vargas (51) 99456-5454
+var LICENSE_KEY = "espaco-elisa-speck-licenca-v1";
+var TUTORIAL_KEY = "espaco-elisa-speck-tutorial-v1";
+
+/* === LICENCA-CORE-INICIO === */
+/* Derivação dos códigos de ativação do Agenda Beleza.
+   Este bloco é IDÊNTICO no app distribuído e no gerador privado.
+   Se trocar o segredo num lugar, troca no outro — senão os códigos
+   gerados param de ativar. Código: TSSS-HHHH-HHHH, onde T é o tipo
+   (V = vitalício, M = mensal), SSS é um serial único da venda e
+   HHHHHHHH é a assinatura amarrada ao número do aparelho. */
+var LICENCA_SEGREDO = "espaco-elisa-speck-premium-m7k2x9q4-2026";
+var LICENCA_ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function normalizarCodigo(codigo){
+  return String(codigo || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+function licencaAssinatura(idAparelho, tipo, serial){
+  var base = LICENCA_SEGREDO + "|" + normalizarCodigo(idAparelho) + "|" +
+    (tipo === "mensal" ? "MENSAL" : "VITALICIO") + "|" + normalizarCodigo(serial) + "|";
+  var partes = [];
+  for(var bloco = 0; bloco < 2; bloco++){
+    var texto = base + bloco;
+    var h = 2166136261;
+    for(var i = 0; i < texto.length; i++){
+      h ^= texto.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16; h = Math.imul(h, 2246822507);
+    h ^= h >>> 13; h = Math.imul(h, 3266489909);
+    h ^= h >>> 16; h = h >>> 0;
+    var parte = "";
+    for(var j = 0; j < 4; j++) parte += LICENCA_ALFABETO[(h >>> (j*5)) & 31];
+    partes.push(parte);
+  }
+  return partes.join("");
+}
+function gerarCodigoLicenca(idAparelho, tipo, serial){
+  var cabeca = (tipo === "mensal" ? "M" : "V") + normalizarCodigo(serial).slice(0, 3);
+  var assinatura = licencaAssinatura(idAparelho, tipo, serial);
+  return cabeca + "-" + assinatura.slice(0, 4) + "-" + assinatura.slice(4, 8);
+}
+/* Confere um código digitado para este aparelho.
+   Retorna {tipo:"vitalicio"|"mensal", serial} ou null se não confere
+   (código errado ou de outro aparelho). */
+function verificarCodigoLicenca(idAparelho, codigo){
+  var limpo = normalizarCodigo(codigo);
+  if(limpo.length !== 12) return null;
+  var letra = limpo.charAt(0);
+  if(letra !== "V" && letra !== "M") return null;
+  var tipo = letra === "M" ? "mensal" : "vitalicio";
+  var serial = limpo.slice(1, 4);
+  for(var i = 0; i < serial.length; i++)
+    if(LICENCA_ALFABETO.indexOf(serial[i]) === -1) return null;
+  if(licencaAssinatura(idAparelho, tipo, serial) !== limpo.slice(4)) return null;
+  return {tipo: tipo, serial: serial};
+}
+/* === LICENCA-CORE-FIM === */
+
+function gerarNumeroAparelho(){
+  var chars = "";
+  for(var i = 0; i < 8; i++)
+    chars += LICENCA_ALFABETO[Math.floor(Math.random() * LICENCA_ALFABETO.length)];
+  return chars.slice(0, 4) + "-" + chars.slice(4);
+}
+function loadLicense(){
+  var lic = null;
+  try{
+    var raw = localStorage.getItem(LICENSE_KEY);
+    if(raw) lic = JSON.parse(raw);
+  }catch(e){}
+  if(!lic || typeof lic !== "object") lic = {};
+  if(!lic.deviceId || normalizarCodigo(lic.deviceId).length !== 8)
+    lic.deviceId = gerarNumeroAparelho();
+  lic.trialStartedAt = lic.trialStartedAt || null;
+  lic.trialEndsAt = lic.trialEndsAt || null;
+  lic.plan = (lic.plan === "vitalicio" || lic.plan === "mensal") ? lic.plan : null;
+  lic.monthlyExpiresAt = lic.monthlyExpiresAt || null;
+  lic.usedCodes = Array.isArray(lic.usedCodes) ? lic.usedCodes : [];
+  return lic;
+}
+var license = loadLicense();
+function saveLicense(){
+  try{ localStorage.setItem(LICENSE_KEY, JSON.stringify(license)); }catch(e){}
+}
+saveLicense();
+function daysBetween(from, to){
+  return Math.round((parseDateStr(to) - parseDateStr(from)) / 86400000);
+}
+// Situação atual: vitalício > mensal vigente > trial vigente > free.
+// Vencimento nunca apaga dados — só fecha as funções Premium.
+function licenseStatus(){
+  var today = todayStr();
+  var st = {
+    premium: false, kind: "free", daysLeft: 0,
+    trialAvailable: !license.trialStartedAt,
+    trialActive: false, trialExpired: false, trialDaysLeft: 0,
+    monthlyActive: false, monthlyExpired: false, monthlyDaysLeft: 0
+  };
+  if(license.trialEndsAt){
+    st.trialDaysLeft = daysBetween(today, license.trialEndsAt);
+    st.trialActive = st.trialDaysLeft > 0;
+    st.trialExpired = !st.trialActive;
+  }
+  if(license.plan === "mensal" && license.monthlyExpiresAt){
+    st.monthlyDaysLeft = daysBetween(today, license.monthlyExpiresAt);
+    st.monthlyActive = st.monthlyDaysLeft > 0;
+    st.monthlyExpired = !st.monthlyActive;
+  }
+  if(license.plan === "vitalicio"){
+    st.premium = true; st.kind = "vitalicio";
+  }else if(st.monthlyActive){
+    st.premium = true; st.kind = "mensal"; st.daysLeft = st.monthlyDaysLeft;
+  }else if(st.trialActive){
+    st.premium = true; st.kind = "trial"; st.daysLeft = st.trialDaysLeft;
+  }
+  return st;
+}
+function isPremium(){ return licenseStatus().premium; }
+function startTrial(){
+  if(license.trialStartedAt)
+    return "O teste grátis já foi usado neste aparelho.";
+  var today = todayStr();
+  license.trialStartedAt = today;
+  license.trialEndsAt = addDays(today, TRIAL_DAYS);
+  saveLicense();
+  return null;
+}
+// Retorna {ok:true, message} ou {ok:false, message}.
+function activateLicense(code){
+  var limpo = normalizarCodigo(code);
+  if(limpo.length !== 12)
+    return {ok:false, message:"O código tem 12 caracteres, no formato XXXX-XXXX-XXXX. Confere se colou completo."};
+  var resultado = verificarCodigoLicenca(license.deviceId, code);
+  if(!resultado)
+    return {ok:false, message:"Este código não confere com este aparelho. Confere se digitou certinho — código de outro celular não ativa aqui."};
+  if(resultado.tipo === "vitalicio"){
+    if(license.plan === "vitalicio")
+      return {ok:true, message:"Premium vitalício já está ativo neste aparelho. Nada a fazer!"};
+    license.plan = "vitalicio";
+    license.monthlyExpiresAt = null;
+    if(license.usedCodes.indexOf(limpo) === -1) license.usedCodes.push(limpo);
+    saveLicense();
+    return {ok:true, message:"Premium vitalício ativado! Todas as funções liberadas, para sempre, neste aparelho."};
+  }
+  // mensal: cada código só ativa uma vez (renovação = código novo)
+  if(license.plan === "vitalicio")
+    return {ok:false, message:"Este aparelho já tem Premium vitalício — não precisa de código mensal."};
+  if(license.usedCodes.indexOf(limpo) !== -1)
+    return {ok:false, message:"Este código mensal já foi utilizado. Para renovar, pede um código novo."};
+  var today = todayStr();
+  var base = (license.monthlyExpiresAt && license.monthlyExpiresAt > today)
+    ? license.monthlyExpiresAt : today;
+  license.plan = "mensal";
+  license.monthlyExpiresAt = addDays(base, MENSAL_DAYS);
+  license.usedCodes.push(limpo);
+  saveLicense();
+  return {ok:true, message:"Premium mensal ativado até " + fmtDateShort(license.monthlyExpiresAt) +
+    "/" + license.monthlyExpiresAt.slice(0, 4) + ". Bom trabalho!"};
+}
+function premiumWhatsLink(plano){
+  var msg = "Olá, Jeison! Quero ativar o Premium " +
+    (plano === "mensal" ? "mensal (R$ 14,90)" : "vitalício (R$ 29,90)") +
+    " do Agenda Beleza. Meu número do aparelho é " + license.deviceId +
+    ". Vou fazer o Pix e te mando o comprovante por aqui.";
+  return "https://wa.me/" + PREMIUM_WHATS_NUMBER + "?text=" + encodeURIComponent(msg);
+}
+function copyText(text, doneMsg){
+  function ok(){ notify(doneMsg); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); ok(); }
+    catch(e){ notify("Não consegui copiar — copia manualmente: " + text); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  else fallback();
+}
 
 // ---------- helpers ----------
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -339,7 +604,11 @@ var ICONS = {
   trash:'<path d="M4.5 6.5h15M9.5 6V4h5v2M6.5 6.5l1 13.5h9l1-13.5"/>',
   alert:'<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>'
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/>',
+  star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+  book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/>'
 };
 function icon(name,size){
   size=size||20;
@@ -378,7 +647,7 @@ function freshState(){
     return {id:i+1,name:s.name,durationMin:s.durationMin,priceCents:s.priceCents,description:s.description,active:true};
   });
   return {
-    settings:{clinicName:"Espaço Elisa Speck",ownerName:"Elisa"},
+    settings:{clinicName:"Minha Clínica",ownerName:"Profissional"},
     clients:[],services:services,appointments:[],packages:[],payments:[],
     nextId:{client:1,service:services.length+1,appointment:1,package:1,payment:1}
   };
@@ -415,6 +684,9 @@ save();
 
 var ui = {
   tab:"inicio", sheet:null, toast:"", confirm:null,
+  bannerDismissed:false,
+  tutorial:{open:(function(){ try{ return localStorage.getItem(TUTORIAL_KEY)!=="1"; }catch(e){ return true; } })(),
+    step:0, dontShow:false},
   selectedClientId:null, search:"",
   agendaMode:"dia", agendaDate:todayStr(),
   pkgFilter:"ativos", payFilter:"todos",
@@ -638,7 +910,7 @@ function apptCard(appt){
       html+='<button type="button" class="chip alert-text" data-act="appt-status" data-id="'+appt.id+'" data-status="faltou">Faltou</button>';
     html+='</div>';
   }
-  if(appt.status==="realizado"&&!appt.packageId&&appt.priceCents>0&&!hasPayment){
+  if(isPremium()&&appt.status==="realizado"&&!appt.packageId&&appt.priceCents>0&&!hasPayment){
     html+='<div class="mt3"><button type="button" class="chip gold-soft" data-act="pay-appt" data-id="'+appt.id+'">'+
       icon("wallet",15)+' Registrar recebimento de '+fmtMoney(appt.priceCents)+'</button></div>';
   }
@@ -652,7 +924,8 @@ function pkgCard(pkg){
   var outstanding=packageOutstandingCents(pkg);
   var alerts=pkgAlerts(pkg);
   var pct=pkg.totalSessions>0?Math.round(pkg.usedSessions/pkg.totalSessions*100):0;
-  var html='<article class="card'+(outstanding>0?" danger":"")+'"'+(outstanding>0?' style="border-width:2px"':"")+'>';
+  var premium=isPremium();
+  var html='<article class="card'+(premium&&outstanding>0?" danger":"")+'"'+(premium&&outstanding>0?' style="border-width:2px"':"")+'>';
   html+='<button type="button" class="card-btn" data-act="edit-pkg" data-id="'+pkg.id+'" aria-label="Editar pacote de '+esc(client?client.name:"cliente")+'">';
   html+='<div class="row"><div class="grow">';
   html+='<p class="truncate semibold" style="margin:0">'+esc(client?client.name:"Cliente removida")+'</p>';
@@ -667,11 +940,11 @@ function pkgCard(pkg){
     '<i class="'+(left<=2&&left>0?"low":"")+'" style="width:'+pct+'%"></i></div>';
   html+='<p class="muted" style="margin:6px 0 0">'+pkg.usedSessions+' de '+pkg.totalSessions+' sessões usadas</p>';
   html+='</button>';
-  if(outstanding>0){
+  if(premium&&outstanding>0){
     html+='<p class="alert-box" role="alert">'+icon("alert",19)+'<span>Falta pagar '+fmtMoney(outstanding)+
       '<span class="sub">Pago '+fmtMoney(paidCents)+' de '+fmtMoney(pkg.priceCents)+' — não esquecer de cobrar o restante.</span></span></p>';
   }
-  if(alerts.length){
+  if(premium&&alerts.length){
     html+='<div class="chips mt2">'+alerts.map(function(a){
       return '<span class="alert-chip">'+icon("alert",13)+' '+esc(a)+'</span>';}).join("")+'</div>';
   }
@@ -682,7 +955,7 @@ function pkgCard(pkg){
   }
   if(pkg.usedSessions>0)
     html+='<button type="button" class="chip plain-dim" data-act="pkg-adjust" data-id="'+pkg.id+'" data-delta="-1">Devolver 1</button>';
-  if(outstanding>0)
+  if(premium&&outstanding>0)
     html+='<button type="button" class="chip danger-solid" data-act="pay-pkg" data-id="'+pkg.id+'" aria-label="Registrar pagamento de '+esc(client?client.name:"cliente")+', falta '+fmtMoney(outstanding)+'">'+icon("wallet",15)+' Registrar pagamento</button>';
   html+='</div></article>';
   return html;
@@ -751,7 +1024,9 @@ function inicioView(){
       return {client:c,last:last,hasFuture:hasFuture};
     }).filter(function(x){return x.last&&!x.hasFuture&&x.last<addDays(today,-45);}).slice(0,5);
 
-  var html='<div class="hero">';
+  var premium=isPremium();
+  var html=premiumBannerHtml();
+  html+='<div class="hero">';
   html+='<p class="kicker">'+(nextAppt
     ?(nextAppt.date===today?"Próximo atendimento de hoje":"Próximo atendimento · "+fmtWeekday(nextAppt.date)+" "+fmtDateShort(nextAppt.date))
     :"Agenda livre por enquanto")+'</p>';
@@ -771,12 +1046,16 @@ function inicioView(){
     html+='<button type="button" class="white-btn" data-act="new-appt">+ Novo agendamento</button>';
   }
   html+='</div>';
-  html+=statsHtml([
+  html+=premium?statsHtml([
     {label:"Sessões na semana",value:String(weekSessions)},
     {label:"Faturamento do mês",value:fmtMoney(monthRevenue)},
     {label:"A receber",value:fmtMoney(pendingTotal),danger:pendingTotal>0}
+  ]):statsHtml([
+    {label:"Sessões na semana",value:String(weekSessions)},
+    {label:"Clientes cadastradas",value:String(data.clients.length)},
+    {label:"Pacotes ativos",value:String(data.packages.filter(function(p){return remaining(p)>0;}).length)}
   ]);
-  if(unpaidPackages.length){
+  if(premium&&unpaidPackages.length){
     html+=sectionTitle("Falta receber de pacotes",
       '<span style="font-size:16px;font-weight:700;color:var(--danger)">'+fmtMoney(unpaidTotal)+'</span>');
     html+='<div class="stack">'+unpaidPackages.slice(0,4).map(pkgCard).join("")+'</div>';
@@ -788,11 +1067,11 @@ function inicioView(){
   html+=todayAppts.length
     ? '<div class="stack">'+todayAppts.map(apptCard).join("")+'</div>'
     : emptyState("calendar","Hoje está livre","Nenhum atendimento marcado para hoje. Aproveite para organizar a semana.");
-  if(endingPackages.length){
+  if(premium&&endingPackages.length){
     html+=sectionTitle("Pacotes acabando");
     html+='<div class="stack">'+endingPackages.slice(0,4).map(pkgCard).join("")+'</div>';
   }
-  if(birthdays.length){
+  if(premium&&birthdays.length){
     html+=sectionTitle("Aniversários próximos");
     html+='<div class="stack">'+birthdays.map(function(x){
       return '<article class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">'+
@@ -802,7 +1081,7 @@ function inicioView(){
         contactHtml(x.client,birthdayMessage(x.client))+'</article>';
     }).join("")+'</div>';
   }
-  if(away.length){
+  if(premium&&away.length){
     html+=sectionTitle("Hora de chamar de volta");
     html+='<div class="stack">'+away.map(function(x){
       return '<article class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">'+
@@ -812,6 +1091,13 @@ function inicioView(){
         contactHtml(x.client,winBackMessage(x.client))+'</article>';
     }).join("")+'</div>';
   }
+  if(!premium){
+    html+=sectionTitle("Painel inteligente");
+    html+=lockedCardHtml("Painel inteligente Premium",
+      "Aniversários próximos, hora de chamar de volta, pacotes acabando, valores do mês e o aviso de falta pagar em vermelho — tudo aqui na tela inicial.");
+  }
+  html+='<button type="button" class="ghost wfull" style="margin-top:24px" data-act="open-tutorial">'+
+    icon("book",16)+' Tutorial / Como usar</button>';
   return html;
 }
 
@@ -857,7 +1143,7 @@ function clientesView(){
     html+='</div><span class="avatar display" style="width:56px;height:56px;font-size:26px" aria-hidden="true">'+
       esc(firstName(selected.name).charAt(0).toUpperCase())+'</span></div>';
     if(selected.notes) html+='<p class="notes-box">'+esc(selected.notes)+'</p>';
-    if(outstanding>0)
+    if(isPremium()&&outstanding>0)
       html+='<p class="alert-box" role="alert">'+icon("alert",19)+'<span>Falta pagar '+fmtMoney(outstanding)+' de pacote(s) — não esquecer de cobrar.</span></p>';
     html+='<div class="chips" style="margin-top:16px">';
     html+='<button type="button" class="chip accent" data-act="new-appt" data-client="'+selected.id+'">'+icon("calendar",15)+' Agendar</button>';
@@ -876,6 +1162,11 @@ function clientesView(){
       :'<p class="dashed-note">Nenhuma sessão registrada ainda.</p>';
     var clientPays=paymentsSorted().filter(function(p){return p.clientId===selected.id;});
     html+=sectionTitle("Pagamentos");
+    if(!isPremium()){
+      html+=lockedCardHtml("Pagamentos da cliente",
+        "O histórico de pagamentos e o aviso de falta pagar fazem parte do Premium.");
+      return html;
+    }
     html+=clientPays.length?'<div class="stack">'+clientPays.map(paymentRow).join("")+'</div>'
       :'<p class="dashed-note">Nenhum pagamento registrado.</p>';
     return html;
@@ -908,12 +1199,12 @@ function clientesView(){
       var parts=[client.phone||null,
         leftTotal>0?leftTotal+" "+(leftTotal===1?"sessão em pacote":"sessões em pacotes"):null,
         next?"próxima: "+fmtDateShort(next.date)+" às "+next.startTime:null].filter(Boolean);
-      return '<article class="card'+(clientOutstanding>0?" danger":"")+'" style="display:flex;align-items:center;gap:12px">'+
+      return '<article class="card'+(isPremium()&&clientOutstanding>0?" danger":"")+'" style="display:flex;align-items:center;gap:12px">'+
         '<button type="button" class="card-btn" style="display:flex;align-items:center;gap:12px;min-width:0" data-act="open-client" data-id="'+client.id+'" aria-label="Abrir ficha de '+esc(client.name)+'">'+
         '<span class="avatar display" style="width:48px;height:48px;font-size:22px" aria-hidden="true">'+esc(firstName(client.name).charAt(0).toUpperCase())+'</span>'+
         '<span class="grow"><span class="truncate semibold" style="display:block">'+esc(client.name)+'</span>'+
         '<span class="muted" style="display:block">'+esc(parts.join(" · ")||"Sem informações ainda")+'</span>'+
-        (clientOutstanding>0?'<span class="truncate" style="display:block;font-size:14px;font-weight:700;color:var(--danger)">Falta pagar '+fmtMoney(clientOutstanding)+'</span>':"")+
+        (isPremium()&&clientOutstanding>0?'<span class="truncate" style="display:block;font-size:14px;font-weight:700;color:var(--danger)">Falta pagar '+fmtMoney(clientOutstanding)+'</span>':"")+
         '</span></button>'+contactHtml(client,greetingMessage(client))+'</article>';
     }).join("")+'</div>';
   }
@@ -926,7 +1217,8 @@ function pacotesView(){
   html+='<div class="chips" style="margin-bottom:16px" role="group" aria-label="Filtrar pacotes">';
   [["ativos","Ativos"],["acabando","Acabando"],["faltaPagar","Falta pagar"],["concluidos","Concluídos"],["todos","Todos"]]
     .forEach(function(f){
-      html+='<button type="button" aria-pressed="'+(ui.pkgFilter===f[0])+'" class="chip'+(ui.pkgFilter===f[0]?" accent":"")+'" data-act="pkg-filter" data-filter="'+f[0]+'">'+f[1]+'</button>';
+      var locked=!isPremium()&&(f[0]==="acabando"||f[0]==="faltaPagar");
+      html+='<button type="button" aria-pressed="'+(ui.pkgFilter===f[0])+'" class="chip'+(ui.pkgFilter===f[0]?" accent":"")+'" data-act="pkg-filter" data-filter="'+f[0]+'">'+f[1]+(locked?' '+icon("lock",13):"")+'</button>';
     });
   html+='</div>';
   var filtered=packagesSorted().filter(function(p){
@@ -949,6 +1241,11 @@ function pacotesView(){
 }
 
 function valoresView(){
+  if(!isPremium()){
+    return sectionTitle("Valores")+
+      lockedCardHtml("Valores completo é Premium",
+        "Filtro por mês, recebido × a receber, pendências, relatórios e o aviso de falta pagar em vermelho. Seus lançamentos continuam salvos aqui — nada se perde.");
+  }
   var today=todayStr();
   var monthPayments=ui.payAllMonths?paymentsSorted()
     :paymentsSorted().filter(function(p){return paymentMonth(p)===ui.payMonth;});
@@ -989,6 +1286,7 @@ function valoresView(){
   }else{
     html+='<div class="stack">'+filtered.map(paymentRow).join("")+'</div>';
   }
+  html+=relatoriosHtml();
   return html;
 }
 
@@ -1035,14 +1333,17 @@ function render(){
   var html='<header class="top wrap"><div class="grow" style="min-width:0">'+
     '<h1 class="display">'+esc(data.settings.clinicName)+'</h1>'+
     '<p>'+greeting+', '+esc(data.settings.ownerName)+' · '+esc(fmtDateLong(today))+'</p></div>'+
-    '<button type="button" class="icon-btn" aria-label="Configurações" data-act="open-settings">'+icon("settings",20)+'</button></header>';
+    '<span style="display:flex;gap:8px;flex:0 0 auto">'+
+    '<button type="button" class="icon-btn" aria-label="Premium" data-act="open-premium" style="color:#8a6a33">'+icon("star",20)+'</button>'+
+    '<button type="button" class="icon-btn" aria-label="Configurações" data-act="open-settings">'+icon("settings",20)+'</button></span></header>';
   html+='<main class="wrap">'+view+'<p class="version-seal">'+VERSION_SEAL+'</p></main>';
   html+='<nav class="bottom" aria-label="Navegação principal"><div class="grid">'+TABS.map(function(t){
     return '<button type="button" aria-pressed="'+(ui.tab===t.id)+'" class="'+(ui.tab===t.id?"on":"")+'" data-act="tab" data-tab="'+t.id+'">'+
-      icon(t.icon,22)+t.label+'<span class="dot"></span></button>';
+      icon(t.icon,22)+'<span>'+t.label+(t.id==="valores"&&!isPremium()?'<span class="tab-lock">'+icon("lock",11)+'</span>':"")+'</span><span class="dot"></span></button>';
   }).join("")+'</div></nav>';
   if(ui.toast) html+='<div class="toast" role="status">'+esc(ui.toast)+'</div>';
   if(ui.sheet) html+=sheetHtml();
+  html+=tutorialHtml();
   if(ui.confirm){
     html+='<div class="confirm-overlay" role="alertdialog" aria-modal="true" aria-label="'+esc(ui.confirm.title)+'">'+
       '<div class="confirm-box"><h2 class="display">'+esc(ui.confirm.title)+'</h2><p>'+esc(ui.confirm.message)+'</p>'+
@@ -1158,7 +1459,7 @@ function appointmentFormHtml(){
   html+=formErrorHtml();
   html+='<button type="submit" class="primary">'+(sh.id?"Salvar alterações":"Agendar")+'</button>';
   if(sh.id){
-    html+='<button type="button" class="ghost wfull" data-act="pay-appt" data-id="'+sh.id+'">'+icon("wallet",16)+' Registrar pagamento desta sessão</button>';
+    if(isPremium()) html+='<button type="button" class="ghost wfull" data-act="pay-appt" data-id="'+sh.id+'">'+icon("wallet",16)+' Registrar pagamento desta sessão</button>';
     html+='<button type="button" class="delete-link" data-act="delete-appt">'+icon("trash",16)+' Excluir agendamento</button>';
   }
   html+='</form>';
@@ -1240,15 +1541,27 @@ function paymentFormHtml(){
 }
 function settingsFormHtml(){
   var f=ui.sheet.f;
+  var premium=isPremium();
   var html='<form class="sheet-form" data-form="settings">';
-  html+=fieldHtml("Nome da clínica",inputHtml(f,"clinicName",'aria-label="Nome da clínica"'));
-  html+='<div><span class="field-label">Sugestões de nome</span><div class="chips">'+NAME_SUGGESTIONS.map(function(name){
-    return '<button type="button" class="chip'+(f.clinicName===name?" accent":"")+'" data-act="clinic-suggestion" data-name="'+esc(name)+'">'+esc(name)+'</button>';
-  }).join("")+'</div></div>';
-  html+=fieldHtml("Nome da profissional",inputHtml(f,"ownerName",'aria-label="Nome da profissional"'));
-  html+='<p class="form-hint">O nome da clínica pode ser trocado a qualquer momento — útil para testar o app com outras clínicas no futuro.</p>';
-  html+=formErrorHtml();
-  html+='<button type="submit" class="primary">Salvar configurações</button>';
+  if(premium){
+    html+=fieldHtml("Nome da clínica",inputHtml(f,"clinicName",'aria-label="Nome da clínica"'));
+    html+='<div><span class="field-label">Sugestões de nome</span><div class="chips">'+NAME_SUGGESTIONS.map(function(name){
+      return '<button type="button" class="chip'+(f.clinicName===name?" accent":"")+'" data-act="clinic-suggestion" data-name="'+esc(name)+'">'+esc(name)+'</button>';
+    }).join("")+'</div></div>';
+    html+=fieldHtml("Nome da profissional",inputHtml(f,"ownerName",'aria-label="Nome da profissional"'));
+    html+='<p class="form-hint">Personalização Premium: o nome da clínica pode ser trocado a qualquer momento.</p>';
+    html+=formErrorHtml();
+    html+='<button type="submit" class="primary">Salvar configurações</button>';
+  }else{
+    html+='<div class="backup-box"><h3>'+esc(data.settings.clinicName)+'</h3>'+
+      '<p>Profissional: '+esc(data.settings.ownerName)+'</p>'+
+      '<p>'+icon("lock",14)+' Trocar o nome da clínica e da profissional é personalização <b>Premium</b>.</p>'+
+      '<button type="button" class="ghost" data-act="open-premium">Ver planos Premium</button></div>';
+  }
+  html+=premiumStatusHtml(licenseStatus());
+  html+='<button type="button" class="ghost wfull" data-act="open-premium">'+icon("star",16)+' '+
+    (premium?"Premium — ver planos e ativar código":"Conhecer o Premium e ativar código")+'</button>';
+  html+='<button type="button" class="ghost wfull" data-act="open-tutorial">'+icon("book",16)+' Tutorial / Como usar</button>';
   html+='<div class="backup-box"><h3>Backup dos dados</h3>'+
     '<p>Os dados ficam salvos neste aparelho. Exporte o backup de vez em quando e guarde o arquivo — se trocar de celular, é só importar aqui.</p>'+
     '<div class="backup-actions">'+
@@ -1259,6 +1572,281 @@ function settingsFormHtml(){
   html+='</form>';
   return sheetWrap("Configurações",html);
 }
+
+// ---------- Premium: tela de venda, cadeados, relatórios, tutorial ----------
+var PREMIUM_FEATURES = [
+  "Valores completo: filtro por mês, recebido × a receber e pendências",
+  "“Falta pagar R$ X” em vermelho nos pacotes, pra nunca esquecer de cobrar",
+  "Painel inteligente: aniversários, chamar de volta e pacotes acabando",
+  "Relatórios: faturamento por mês, serviço que mais vende e cliente que mais gasta",
+  "Personalização: nome da clínica e da profissional do seu jeito"
+];
+function premiumFeatureListHtml(){
+  return '<ul class="feature-list">' + PREMIUM_FEATURES.map(function(f){
+    return '<li>' + icon("check", 17) + '<span>' + esc(f) + '</span></li>';
+  }).join("") + '</ul>';
+}
+function trialOfferHtml(st){
+  if(!st.trialAvailable) return "";
+  return '<div class="trial-box">' +
+    '<p class="trial-title display">Teste o Premium grátis por ' + TRIAL_DAYS + ' dias</p>' +
+    '<p>Deguste todas as funções Premium sem cartão e sem cadastro. ' +
+    'Quando o teste acabar, seus dados continuam aqui — só as funções Premium fecham.</p>' +
+    '<button type="button" class="primary" data-act="start-trial">' +
+    icon("star", 18) + ' Começar teste grátis de ' + TRIAL_DAYS + ' dias</button></div>';
+}
+function premiumStatusHtml(st){
+  if(st.kind === "vitalicio")
+    return '<p class="status-box ok">' + icon("check", 19) +
+      '<span><b>Premium vitalício ativo</b><span class="sub">Pagamento único, nunca vence, neste aparelho.</span></span></p>';
+  if(st.kind === "mensal")
+    return '<p class="status-box' + (st.daysLeft <= 2 ? " warn" : " ok") + '">' + icon("clock", 19) +
+      '<span><b>Premium mensal ativo até ' + fmtDateShort(license.monthlyExpiresAt) + '/' +
+      license.monthlyExpiresAt.slice(0, 4) + '</b>' +
+      '<span class="sub">' + (st.daysLeft === 1 ? "Falta 1 dia" : "Faltam " + st.daysLeft + " dias") +
+      '. Para renovar, é só pedir um código novo antes de vencer — os dias somam.</span></span></p>';
+  if(st.kind === "trial")
+    return '<p class="status-box' + (st.daysLeft <= 2 ? " warn" : " ok") + '">' + icon("star", 19) +
+      '<span><b>Premium de teste ativo</b>' +
+      '<span class="sub">' + (st.daysLeft === 1 ? "Último dia do teste" : "Faltam " + st.daysLeft + " dias de teste") +
+      ' (até ' + fmtDateShort(license.trialEndsAt) + '). Garanta um plano abaixo pra não perder as funções.</span></span></p>';
+  if(st.monthlyExpired)
+    return '<p class="status-box warn">' + icon("alert", 19) +
+      '<span><b>Seu Premium mensal venceu</b>' +
+      '<span class="sub">Seus dados estão todos aqui, intactos. Renove com um código novo pra liberar as funções Premium de novo.</span></span></p>';
+  if(st.trialExpired)
+    return '<p class="status-box warn">' + icon("alert", 19) +
+      '<span><b>Seu teste grátis acabou</b>' +
+      '<span class="sub">Seus dados continuam aqui. Escolha um plano abaixo pra voltar a usar as funções Premium.</span></span></p>';
+  return "";
+}
+function premiumSheetHtml(){
+  var st = licenseStatus();
+  var f = ui.sheet.f;
+  var html = '<div class="premium-sheet">';
+  html += premiumStatusHtml(st);
+  html += trialOfferHtml(st);
+  html += '<p class="premium-intro">No <b>grátis</b> você já tem clientes, agenda, pacotes, serviços, ' +
+    'ícones de WhatsApp/ligar e backup manual. O <b>Premium</b> libera:</p>';
+  html += premiumFeatureListHtml();
+  html += '<div class="plan-grid">' +
+    '<div class="plan-card destaque">' +
+      '<span class="plan-tag">Pagamento único</span>' +
+      '<p class="plan-name display">Vitalício</p>' +
+      '<p class="plan-price display">R$ 29,90</p>' +
+      '<p class="plan-detail">por licença, uma vez só. Tudo no celular, com backup manual exportar/importar. Nunca vence.</p>' +
+      '<a class="plan-cta" href="' + esc(premiumWhatsLink("vitalicio")) + '" target="_top">' +
+        whatsappIcon(18) + ' Quero o vitalício</a>' +
+    '</div>' +
+    '<div class="plan-card">' +
+      '<span class="plan-tag alt">Sem compromisso</span>' +
+      '<p class="plan-name display">Mensal</p>' +
+      '<p class="plan-price display">R$ 14,90<span class="plan-per">/mês</span></p>' +
+      '<p class="plan-detail">por licença, 30 dias por código. O backup na nuvem está a caminho e entra neste plano — por enquanto, backup manual no celular, igual ao vitalício.</p>' +
+      '<a class="plan-cta alt" href="' + esc(premiumWhatsLink("mensal")) + '" target="_top">' +
+        whatsappIcon(18) + ' Quero o mensal</a>' +
+    '</div></div>';
+  html += '<div class="steps-box"><h3>Como ativar</h3><ol class="steps">' +
+    '<li>Faça o Pix para a chave <b>' + PREMIUM_PIX_KEY + '</b> ' +
+      '<button type="button" class="mini-btn" data-act="copy-text" data-text="' + PREMIUM_PIX_KEY +
+      '" data-msg="Chave Pix copiada.">Copiar chave</button></li>' +
+    '<li>Envie o comprovante e o <b>número do seu aparelho</b> no WhatsApp ' +
+      '<b>(51) 99456-5454</b> (os botões dos planos já montam a mensagem).</li>' +
+    '<li>Receba seu código, cole aqui embaixo e toque em <b>Ativar</b>. Pronto!</li>' +
+    '</ol>' +
+    '<div class="device-box"><span>Seu número do aparelho</span>' +
+      '<strong>' + esc(license.deviceId) + '</strong>' +
+      '<button type="button" class="mini-btn" data-act="copy-text" data-text="' + esc(license.deviceId) +
+      '" data-msg="Número do aparelho copiado.">Copiar</button></div>' +
+    '<p class="form-hint">O código vale só neste aparelho. Trocou de celular? Chama no WhatsApp que a gente resolve.</p></div>';
+  html += '<form class="sheet-form" data-form="premium">' +
+    fieldHtml("Já tem um código? Cole aqui",
+      inputHtml(f, "code", 'aria-label="Código de ativação" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false"')) +
+    formErrorHtml() +
+    '<button type="submit" class="primary">' + icon("lock", 18) + ' Ativar Premium</button>' +
+    '</form>';
+  html += '<p class="version-seal" style="margin-top:18px">' + VERSION_SEAL + '</p>';
+  html += '</div>';
+  return sheetWrap("Premium", html);
+}
+function openPremiumSheet(){
+  ui.sheet = {kind: "premium", error: "", f: {code: ""}};
+  render();
+}
+function lockedCardHtml(title, text){
+  var st = licenseStatus();
+  return '<div class="locked-card">' +
+    '<span class="locked-ico">' + icon("lock", 24) + '</span>' +
+    '<p class="locked-title display">' + esc(title) + '</p>' +
+    '<p class="locked-text">' + esc(text) + '</p>' +
+    (st.trialAvailable
+      ? '<button type="button" class="primary" data-act="start-trial">' + icon("star", 18) +
+        ' Testar grátis por ' + TRIAL_DAYS + ' dias</button>'
+      : "") +
+    '<button type="button" class="ghost wfull" data-act="open-premium">Ver planos Premium</button>' +
+    '</div>';
+}
+function premiumBannerHtml(){
+  if(ui.bannerDismissed) return "";
+  var st = licenseStatus();
+  var inner = null, cls = "banner";
+  if(st.kind === "trial"){
+    cls += st.daysLeft <= 2 ? " warn" : "";
+    inner = icon("star", 18) + '<span><b>Premium de teste</b> — ' +
+      (st.daysLeft === 1 ? "último dia!" : "faltam " + st.daysLeft + " dias") +
+      '.</span><button type="button" class="banner-cta" data-act="open-premium">Ver planos</button>';
+  }else if(st.kind === "mensal" && st.daysLeft <= 5){
+    cls += st.daysLeft <= 2 ? " warn" : "";
+    inner = icon("clock", 18) + '<span><b>Premium mensal</b> vence em ' +
+      (st.daysLeft === 1 ? "1 dia" : st.daysLeft + " dias") +
+      '.</span><button type="button" class="banner-cta" data-act="open-premium">Renovar</button>';
+  }else if(st.monthlyExpired){
+    cls += " warn";
+    inner = icon("alert", 18) + '<span><b>Premium mensal vencido.</b> Seus dados estão intactos.</span>' +
+      '<button type="button" class="banner-cta" data-act="open-premium">Renovar</button>';
+  }else if(st.trialExpired){
+    cls += " warn";
+    inner = icon("alert", 18) + '<span><b>Seu teste grátis acabou.</b> Seus dados continuam aqui.</span>' +
+      '<button type="button" class="banner-cta" data-act="open-premium">Ver planos</button>';
+  }
+  if(!inner) return "";
+  return '<div class="' + cls + '" role="status">' + inner +
+    '<button type="button" class="banner-close" aria-label="Fechar aviso" data-act="banner-close">' +
+    icon("x", 15) + '</button></div>';
+}
+// ---------- relatórios (Premium) ----------
+function relatoriosHtml(){
+  var today = todayStr();
+  var months = [];
+  for(var i = 5; i >= 0; i--){
+    var m = shiftMonth(today.slice(0, 7), -i);
+    var total = data.payments
+      .filter(function(p){ return p.status === "pago" && (p.paidAt || "").slice(0, 7) === m; })
+      .reduce(function(s, p){ return s + p.amountCents; }, 0);
+    months.push({month: m, total: total});
+  }
+  var maxMonth = Math.max.apply(null, months.map(function(x){ return x.total; }).concat([1]));
+  var serviceCount = {};
+  data.appointments.forEach(function(a){
+    if(a.status === "realizado") serviceCount[a.serviceName] = (serviceCount[a.serviceName] || 0) + 1;
+  });
+  data.packages.forEach(function(p){
+    serviceCount[p.serviceName] = (serviceCount[p.serviceName] || 0) + p.totalSessions;
+  });
+  var topServices = Object.keys(serviceCount)
+    .map(function(name){ return {name: name, count: serviceCount[name]}; })
+    .sort(function(a, b){ return b.count - a.count; }).slice(0, 3);
+  var clientSpend = {};
+  data.payments.forEach(function(p){
+    if(p.status === "pago" && p.clientId)
+      clientSpend[p.clientId] = (clientSpend[p.clientId] || 0) + p.amountCents;
+  });
+  var topClients = Object.keys(clientSpend)
+    .map(function(id){
+      var c = byId(data.clients, Number(id));
+      return {name: c ? c.name : "Cliente removida", total: clientSpend[id]};
+    })
+    .sort(function(a, b){ return b.total - a.total; }).slice(0, 3);
+
+  var html = sectionTitle("Relatórios");
+  html += '<div class="card"><p class="semibold" style="margin:0 0 12px">Faturamento recebido por mês</p>';
+  html += months.map(function(x){
+    var pct = Math.round(x.total / maxMonth * 100);
+    var label = fmtMonthLabel(x.month).split(" de ")[0].slice(0, 3);
+    return '<div class="report-row"><span class="report-label">' + esc(label) + '</span>' +
+      '<span class="report-bar"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="report-value">' + fmtMoney(x.total) + '</span></div>';
+  }).join("");
+  html += '</div>';
+  html += '<div class="stack" style="margin-top:12px">';
+  html += '<div class="card"><p class="semibold" style="margin:0 0 8px">Serviço que mais vende</p>' +
+    (topServices.length
+      ? topServices.map(function(s, idx){
+          return '<p class="report-line"><span>' + (idx + 1) + '. ' + esc(s.name) + '</span>' +
+            '<b>' + s.count + (s.count === 1 ? ' sessão' : ' sessões') + '</b></p>';
+        }).join("")
+      : '<p class="muted" style="margin:0">Ainda sem sessões realizadas ou pacotes vendidos.</p>') +
+    '</div>';
+  html += '<div class="card"><p class="semibold" style="margin:0 0 8px">Cliente que mais gasta</p>' +
+    (topClients.length
+      ? topClients.map(function(c, idx){
+          return '<p class="report-line"><span>' + (idx + 1) + '. ' + esc(c.name) + '</span>' +
+            '<b>' + fmtMoney(c.total) + '</b></p>';
+        }).join("")
+      : '<p class="muted" style="margin:0">Ainda sem recebimentos registrados.</p>') +
+    '</div></div>';
+  return html;
+}
+// ---------- tutorial ----------
+var TUTORIAL_STEPS = [
+  {tag: "Grátis", icon: "home", title: "Bem-vinda à Agenda Beleza",
+   text: "Clientes, agenda, pacotes e serviços são grátis, sem prazo. Na tela inicial você vê o próximo atendimento e a agenda do dia."},
+  {tag: "Grátis", icon: "users", title: "Clientes e serviços",
+   text: "Cadastre suas clientes (com aniversário e observações de saúde) e os tipos de massagem, com duração e preço. Ao lado do telefone ficam os ícones de WhatsApp, já com mensagem pronta, e de ligar."},
+  {tag: "Grátis", icon: "calendar", title: "Agenda sem esforço",
+   text: "Agende por dia ou semana, confirme o horário e marque como realizado. Se a sessão for de pacote, uma sessão é baixada automaticamente."},
+  {tag: "Grátis", icon: "package", title: "Pacotes e backup",
+   text: "Venda pacotes e acompanhe quantas sessões restam e a validade. Nas Configurações, o backup exportar/importar é liberado no grátis: guarde o arquivo e restaure ao trocar de celular."},
+  {tag: "Premium", icon: "wallet", title: "Valores completo",
+   text: "Filtro por mês, recebido × a receber, pendências e o aviso “Falta pagar R$ X” em vermelho nos pacotes — pra nunca esquecer de cobrar o restante."},
+  {tag: "Premium", icon: "star", title: "Painel inteligente",
+   text: "Aniversários próximos, hora de chamar de volta quem sumiu e pacotes acabando, tudo na tela inicial, com WhatsApp a um toque."},
+  {tag: "Premium", icon: "chart", title: "Relatórios e sua marca",
+   text: "Faturamento por mês, serviço que mais vende e cliente que mais gasta. E a personalização: o nome da clínica e da profissional do seu jeito."},
+  {tag: "Premium", icon: "lock", title: "Teste antes de pagar",
+   text: "Deguste o Premium grátis por " + TRIAL_DAYS + " dias, sem cartão e sem cadastro. Depois: vitalício por R$ 29,90 (pagamento único, backup no celular) ou mensal por R$ 14,90 por licença."}
+];
+function tutorialHtml(){
+  var t = ui.tutorial;
+  if(!t.open) return "";
+  var step = TUTORIAL_STEPS[t.step];
+  var last = t.step === TUTORIAL_STEPS.length - 1;
+  var st = licenseStatus();
+  var pct = Math.round((t.step + 1) / TUTORIAL_STEPS.length * 100);
+  var html = '<div class="overlay tutorial-overlay" role="dialog" aria-modal="true" aria-label="Tutorial do app">';
+  html += '<div class="sheet tutorial-sheet">';
+  html += '<div class="tutorial-progress" role="progressbar" aria-valuenow="' + (t.step + 1) +
+    '" aria-valuemin="1" aria-valuemax="' + TUTORIAL_STEPS.length + '"><i style="width:' + pct + '%"></i></div>';
+  html += '<p class="tutorial-count">Passo ' + (t.step + 1) + ' de ' + TUTORIAL_STEPS.length +
+    ' · <span class="tutorial-tag">' + esc(step.tag) + '</span></p>';
+  html += '<span class="tutorial-ico">' + icon(step.icon, 30) + '</span>';
+  html += '<h2 class="display tutorial-title">' + esc(step.title) + '</h2>';
+  html += '<p class="tutorial-text">' + esc(step.text) + '</p>';
+  html += '<label class="check-row tutorial-check"><input type="checkbox" id="tutorial-dont-show"' +
+    (t.dontShow ? " checked" : "") + ' /> Não mostrar novamente</label>';
+  html += '<div class="tutorial-actions">';
+  if(t.step > 0)
+    html += '<button type="button" class="ghost" data-act="tutorial-back">Voltar</button>';
+  if(!last){
+    html += '<button type="button" class="primary tutorial-next" data-act="tutorial-next">Próximo</button>';
+  }else if(st.trialAvailable && !st.premium){
+    html += '<button type="button" class="primary tutorial-next" data-act="tutorial-trial">' +
+      icon("star", 18) + ' Testar Premium grátis</button>';
+  }else if(!st.premium){
+    html += '<button type="button" class="primary tutorial-next" data-act="tutorial-premium">Ver planos Premium</button>';
+  }else{
+    html += '<button type="button" class="primary tutorial-next" data-act="tutorial-close">Começar a usar</button>';
+  }
+  html += '</div>';
+  html += '<button type="button" class="delete-link" style="color:var(--dim)" data-act="tutorial-close">Pular tutorial</button>';
+  html += '</div></div>';
+  return html;
+}
+function closeTutorial(){
+  try{
+    if(ui.tutorial.dontShow) localStorage.setItem(TUTORIAL_KEY, "1");
+    else localStorage.removeItem(TUTORIAL_KEY);
+  }catch(e){}
+  ui.tutorial.open = false;
+  render();
+}
+function openTutorial(){
+  var dontShow = false;
+  try{ dontShow = localStorage.getItem(TUTORIAL_KEY) === "1"; }catch(e){}
+  ui.tutorial = {open: true, step: 0, dontShow: dontShow};
+  render();
+}
+
 function sheetHtml(){
   var kind=ui.sheet.kind;
   if(kind==="client") return clientFormHtml();
@@ -1267,6 +1855,7 @@ function sheetHtml(){
   if(kind==="package") return packageFormHtml();
   if(kind==="payment") return paymentFormHtml();
   if(kind==="settings") return settingsFormHtml();
+  if(kind==="premium") return premiumSheetHtml();
   return "";
 }
 
@@ -1331,12 +1920,12 @@ function openSettingsSheet(){
 function closeSheet(){ui.sheet=null;render();}
 // ---------- backup ----------
 function exportBackup(){
-  var payload={app:"espaco-elisa-speck",exportedAt:new Date().toISOString(),data:data};
+  var payload={app:"agenda-beleza",exportedAt:new Date().toISOString(),data:data};
   var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   var url=URL.createObjectURL(blob);
   var a=document.createElement("a");
   a.href=url;
-  a.download="backup-espaco-elisa-speck-"+todayStr()+".json";
+  a.download="backup-agenda-beleza-"+todayStr()+".json";
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -1361,7 +1950,7 @@ function importBackupFile(file){
           notify("Backup importado. Dados restaurados neste aparelho.");
         });
     }catch(e){
-      notify("Não consegui ler esse arquivo. Confira se é um backup do Espaço Elisa Speck.");
+      notify("Não consegui ler esse arquivo. Confira se é um backup do Agenda Beleza.");
     }
   };
   reader.readAsText(file);
@@ -1390,6 +1979,28 @@ document.addEventListener("click",function(ev){
   }
   else if(act==="goto"){ ui.tab=el.getAttribute("data-tab"); render(); window.scrollTo(0,0); }
   else if(act==="open-settings") openSettingsSheet();
+  else if(act==="open-premium") openPremiumSheet();
+  else if(act==="start-trial"){
+    var trialErr=startTrial();
+    if(trialErr){ notify(trialErr); }
+    else{
+      ui.sheet=null; ui.bannerDismissed=false;
+      notify("Teste grátis ativado! Premium liberado por "+TRIAL_DAYS+" dias. Aproveite!");
+    }
+  }
+  else if(act==="copy-text") copyText(el.getAttribute("data-text")||"", el.getAttribute("data-msg")||"Copiado.");
+  else if(act==="banner-close"){ ui.bannerDismissed=true; render(); }
+  else if(act==="open-tutorial"){ ui.sheet=null; openTutorial(); }
+  else if(act==="tutorial-next"){ ui.tutorial.step=Math.min(ui.tutorial.step+1,TUTORIAL_STEPS.length-1); render(); }
+  else if(act==="tutorial-back"){ ui.tutorial.step=Math.max(ui.tutorial.step-1,0); render(); }
+  else if(act==="tutorial-close") closeTutorial();
+  else if(act==="tutorial-trial"){
+    closeTutorial();
+    var tErr=startTrial();
+    if(tErr) notify(tErr);
+    else { ui.bannerDismissed=false; notify("Teste grátis ativado! Premium liberado por "+TRIAL_DAYS+" dias. Aproveite!"); }
+  }
+  else if(act==="tutorial-premium"){ closeTutorial(); openPremiumSheet(); }
   else if(act==="sheet-close") closeSheet();
   else if(act==="confirm-cancel"){ ui.confirm=null; render(); }
   else if(act==="confirm-ok"){ var cb=ui.confirm&&ui.confirm.onConfirm; ui.confirm=null; if(cb) cb(); render(); }
@@ -1431,6 +2042,7 @@ document.addEventListener("click",function(ev){
       ?"Sessão realizada — 1 sessão baixada do pacote."
       :"Status atualizado para "+STATUS_LABEL[status].toLowerCase()+".");
   }
+  else if(act==="pay-appt"&&!isPremium()) openPremiumSheet();
   else if(act==="pay-appt"){
     var a2=byId(data.appointments,id);
     var c2=byId(data.clients,a2.clientId);
@@ -1457,6 +2069,7 @@ document.addEventListener("click",function(ev){
     if(err3){ notify(err3); return; }
     notify(delta===1?"Sessão baixada do pacote.":"Sessão devolvida ao pacote.");
   }
+  else if(act==="pay-pkg"&&!isPremium()) openPremiumSheet();
   else if(act==="pay-pkg"){
     var p2=byId(data.packages,id);
     var c3=byId(data.clients,p2.clientId);
@@ -1479,7 +2092,9 @@ document.addEventListener("click",function(ev){
     ui.sheet.f.validUntil=days?addDays(ui.sheet.f.purchasedAt||todayStr(),days):"";
     render();
   }
+  else if(act==="new-payment"&&!isPremium()) openPremiumSheet();
   else if(act==="new-payment") openPaymentSheet(null,null);
+  else if(act==="edit-payment"&&!isPremium()) openPremiumSheet();
   else if(act==="edit-payment") openPaymentSheet(byId(data.payments,id),null);
   else if(act==="delete-payment"){
     var payment=byId(data.payments,ui.sheet.id);
@@ -1487,13 +2102,18 @@ document.addEventListener("click",function(ev){
       deletePaymentOp(payment.id); ui.sheet=null; notify("Lançamento excluído.");
     });
   }
+  else if(act==="mark-paid"&&!isPremium()) openPremiumSheet();
   else if(act==="mark-paid"){ markPaymentPaidOp(id); notify("Recebimento registrado. Obrigada!"); }
   else if(act==="pay-status"){ ui.sheet.f.status=el.getAttribute("data-status"); render(); }
   else if(act==="clinic-suggestion"){ ui.sheet.f.clinicName=el.getAttribute("data-name"); render(); }
   else if(act==="agenda-mode"){ ui.agendaMode=el.getAttribute("data-mode"); render(); }
   else if(act==="agenda-shift"){ ui.agendaDate=addDays(ui.agendaDate,Number(el.getAttribute("data-days"))); render(); }
   else if(act==="agenda-today"){ ui.agendaDate=todayStr(); render(); }
-  else if(act==="pkg-filter"){ ui.pkgFilter=el.getAttribute("data-filter"); render(); }
+  else if(act==="pkg-filter"){
+    var pf=el.getAttribute("data-filter");
+    if(!isPremium()&&(pf==="acabando"||pf==="faltaPagar")){ openPremiumSheet(); return; }
+    ui.pkgFilter=pf; render();
+  }
   else if(act==="pay-filter"){ ui.payFilter=el.getAttribute("data-filter"); render(); }
   else if(act==="pay-month-shift"){ ui.payMonth=shiftMonth(ui.payMonth,Number(el.getAttribute("data-delta"))); render(); }
   else if(act==="pay-month-current"){ ui.payAllMonths=false; ui.payMonth=todayStr().slice(0,7); render(); }
@@ -1521,6 +2141,7 @@ document.addEventListener("input",function(ev){
 });
 document.addEventListener("change",function(ev){
   var el=ev.target;
+  if(el.id==="tutorial-dont-show"){ ui.tutorial.dontShow=el.checked; return; }
   if(el.id==="backup-file"&&el.files&&el.files[0]){ importBackupFile(el.files[0]); el.value=""; return; }
   if(el.id==="pay-month"&&el.value){ ui.payMonth=el.value; render(); return; }
   if(el.getAttribute&&el.getAttribute("data-f-check")&&ui.sheet){
@@ -1594,7 +2215,14 @@ document.addEventListener("submit",function(ev){
     ui.sheet=null;
     notify(sh.id?"Lançamento atualizado.":"Lançamento registrado.");
   }
+  else if(form==="premium"){
+    var res=activateLicense(f.code);
+    if(!res.ok) return fail(res.message);
+    ui.sheet=null; ui.bannerDismissed=false;
+    notify(res.message);
+  }
   else if(form==="settings"){
+    if(!isPremium()){ ui.sheet=null; openPremiumSheet(); return; }
     if(!f.clinicName.trim()) return fail("Informe o nome da clínica.");
     if(!f.ownerName.trim()) return fail("Informe o nome da profissional.");
     data.settings.clinicName=f.clinicName.trim();
