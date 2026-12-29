@@ -218,9 +218,34 @@
   .trial-box p{margin:8px 0 14px;font-size:14px;color:rgba(255,255,255,.88);line-height:1.55}
   .trial-box .primary{background:#fff;color:#2e4a3a}
   .premium-intro{margin:0;font-size:15px;line-height:1.55}
-  .feature-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-  .feature-list li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.45}
-  .feature-list svg{flex:0 0 auto;margin-top:2px;color:var(--accent)}
+  .feature-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;text-align:left}
+  .feature-list li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+  .feature-list .benefit-ico{flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    width:40px;height:40px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .feature-list b{display:block;font-size:15.5px;line-height:1.3}
+  .feature-list .benefit-text{display:block;color:var(--dim);font-size:14px;line-height:1.45}
+  .benefits-box{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:18px;text-align:left}
+  .trial-box .benefits-box{border:0;background:rgba(255,255,255,.1);padding:16px;margin:0 0 12px}
+  .trial-box .feature-list .benefit-ico{background:rgba(255,255,255,.16);color:#fff}
+  .trial-box .feature-list b{color:#fff}
+  .trial-box .feature-list .benefit-text{color:rgba(255,255,255,.85)}
+  .locked-card .benefits-box{width:100%;border:0;background:var(--surface-alt);padding:16px}
+  .locked-benefits-title{margin:4px 0 0;font-size:14.5px;font-weight:700}
+  .welcome-overlay{z-index:80;align-items:center;padding:16px}
+  .welcome-sheet{border-radius:28px;max-width:480px;text-align:center;max-height:94dvh;overflow-y:auto;padding:20px}
+  .welcome-ico{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:0 auto;
+    border-radius:999px;color:#fff;background:linear-gradient(140deg,var(--hero-1),var(--hero-3))}
+  .welcome-title{margin:14px 0 0;font-size:30px;font-weight:600;line-height:1.15}
+  .welcome-sub{margin:10px auto 0;max-width:380px;font-size:15px;line-height:1.6;color:var(--dim)}
+  .welcome-sheet .benefits-box{margin-top:16px;padding:16px}
+  .welcome-note{margin:14px auto 0;max-width:380px;font-size:14px;line-height:1.55;color:var(--dim)}
+  .welcome-msg{margin:14px auto 0;font-size:14px;font-weight:600;color:var(--accent)}
+  .welcome-start{width:100%;margin-top:16px}
+  .ending-ico{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:0 auto;
+    border-radius:999px;background:var(--alert-soft);color:var(--alert)}
+  .ending-later{width:100%;margin-top:10px}
+  .banner-text{flex:1;min-width:0;border:0;background:transparent;color:inherit;
+    text-align:left;padding:0;font:inherit}
   .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:480px){.plan-grid{grid-template-columns:1fr}}
   .plan-card{border:1px solid var(--border);border-radius:20px;background:var(--surface);
@@ -274,7 +299,7 @@
 (function(){
 "use strict";
 var LS_KEY = "espaco-elisa-speck-v1";
-var VERSION_SEAL = "Versão 29/12 — Agenda Beleza";
+var VERSION_SEAL = "Versão 29/12 — lembretes do trial";
 
 var STATUS_LABEL = {agendado:"Agendado",confirmado:"Confirmado",realizado:"Realizado",faltou:"Faltou",cancelado:"Cancelado"};
 var STATUS_STYLE = {
@@ -308,6 +333,9 @@ var PREMIUM_PIX_KEY = "jeisonv@feevale.br";
 var PREMIUM_WHATS_NUMBER = "5551994565454"; // Jeison Vargas (51) 99456-5454
 var LICENSE_KEY = "espaco-elisa-speck-licenca-v1";
 var TUTORIAL_KEY = "espaco-elisa-speck-tutorial-v1";
+// Aviso forte de fim do trial: uma vez por dia nos 2 dias finais.
+// Guarda "dataDeFimDoTrial:hoje" pra não repetir a cada abertura.
+var TRIAL_ENDING_KEY = "agenda-beleza-trial-ending-v1";
 
 /* === LICENCA-CORE-INICIO === */
 /* Derivação dos códigos de ativação do Agenda Beleza.
@@ -684,7 +712,7 @@ save();
 
 var ui = {
   tab:"inicio", sheet:null, toast:"", confirm:null,
-  bannerDismissed:false,
+  bannerDismissed:false, premiumWelcome:null, trialEndingDismissedFor:null,
   tutorial:{open:(function(){ try{ return localStorage.getItem(TUTORIAL_KEY)!=="1"; }catch(e){ return true; } })(),
     step:0, dontShow:false},
   selectedClientId:null, search:"",
@@ -1344,6 +1372,8 @@ function render(){
   if(ui.toast) html+='<div class="toast" role="status">'+esc(ui.toast)+'</div>';
   if(ui.sheet) html+=sheetHtml();
   html+=tutorialHtml();
+  html+=premiumWelcomeHtml();
+  html+=trialEndingHtml();
   if(ui.confirm){
     html+='<div class="confirm-overlay" role="alertdialog" aria-modal="true" aria-label="'+esc(ui.confirm.title)+'">'+
       '<div class="confirm-box"><h2 class="display">'+esc(ui.confirm.title)+'</h2><p>'+esc(ui.confirm.message)+'</p>'+
@@ -1574,24 +1604,114 @@ function settingsFormHtml(){
 }
 
 // ---------- Premium: tela de venda, cadeados, relatórios, tutorial ----------
-var PREMIUM_FEATURES = [
-  "Valores completo: filtro por mês, recebido × a receber e pendências",
-  "“Falta pagar R$ X” em vermelho nos pacotes, pra nunca esquecer de cobrar",
-  "Painel inteligente: aniversários, chamar de volta e pacotes acabando",
-  "Relatórios: faturamento por mês, serviço que mais vende e cliente que mais gasta",
-  "Personalização: nome da clínica e da profissional do seu jeito"
+// Benefícios do Premium em linguagem de benefício (não só nome de
+// função): a mesma lista aparece antes de ativar (tela Premium e
+// oferta do trial) e na tela de boas-vindas ao ativar, pra cliente
+// enxergar tudo que liberou — não é só o botão Valores.
+var PREMIUM_BENEFITS = [
+  {icon: "wallet", title: "Valores completo",
+   text: "Veja quanto entrou, quanto falta receber e quem está devendo — o “falta pagar” aparece em vermelho, pra nunca esquecer de cobrar."},
+  {icon: "star", title: "Painel inteligente",
+   text: "Aniversários das clientes, quem sumiu pra chamar de volta e pacotes acabando pra oferecer renovação — tudo na tela inicial."},
+  {icon: "chart", title: "Relatórios",
+   text: "Faturamento por mês, serviço que mais vende e cliente que mais gasta, pra você enxergar como o negócio está indo."},
+  {icon: "settings", title: "Personalização",
+   text: "O nome da sua clínica e o seu nome no app, do seu jeito."}
 ];
-function premiumFeatureListHtml(){
-  return '<ul class="feature-list">' + PREMIUM_FEATURES.map(function(f){
-    return '<li>' + icon("check", 17) + '<span>' + esc(f) + '</span></li>';
-  }).join("") + '</ul>';
+function premiumBenefitsHtml(){
+  return '<div class="benefits-box"><ul class="feature-list">' + PREMIUM_BENEFITS.map(function(b){
+    return '<li><span class="benefit-ico">' + icon(b.icon, 19) + '</span>' +
+      '<span><b>' + esc(b.title) + '</b>' +
+      '<span class="benefit-text">' + esc(b.text) + '</span></span></li>';
+  }).join("") + '</ul></div>';
+}
+// Tela de boas-vindas ao ativar trial ou código: mostra tudo que foi
+// liberado e leva pra tela inicial (painel), não pra Valores.
+function showPremiumWelcome(message){
+  ui.sheet = null;
+  ui.bannerDismissed = false;
+  ui.premiumWelcome = {message: message || ""};
+  render();
+}
+function premiumWelcomeHtml(){
+  if(!ui.premiumWelcome) return "";
+  var st = licenseStatus();
+  var subtitle;
+  if(st.kind === "trial")
+    subtitle = "Você tem " + (st.daysLeft === 1 ? "1 dia" : st.daysLeft + " dias") +
+      " pra aproveitar tudo, sem cartão e sem cadastro. Não é só Valores — olha tudo que liberou:";
+  else if(st.kind === "mensal")
+    subtitle = "Premium mensal ativo até " + fmtDateShort(license.monthlyExpiresAt) + "/" +
+      license.monthlyExpiresAt.slice(0, 4) + ". Não é só Valores — olha tudo que liberou:";
+  else
+    subtitle = "Premium vitalício ativo, pra sempre neste aparelho. Não é só Valores — olha tudo que liberou:";
+  var html = '<div class="overlay welcome-overlay" role="dialog" aria-modal="true" aria-label="Premium liberado">';
+  html += '<div class="sheet welcome-sheet">';
+  html += '<span class="welcome-ico">' + icon("star", 30) + '</span>';
+  html += '<h2 class="display welcome-title">Premium liberado! 🎉</h2>';
+  html += '<p class="welcome-sub">' + esc(subtitle) + '</p>';
+  html += premiumBenefitsHtml();
+  if(st.kind === "mensal")
+    html += '<p class="welcome-note">E tem mais a caminho: o backup na nuvem entra neste plano. ' +
+      'Por enquanto, seus dados ficam salvos neste aparelho, com backup manual.</p>';
+  if(st.kind === "trial")
+    html += '<p class="welcome-note">Quando o teste acabar, seus dados continuam aqui — só as funções ' +
+      'Premium fecham. Aí você escolhe: vitalício R$ 29,90 ou mensal R$ 14,90.</p>';
+  if(ui.premiumWelcome.message && st.kind !== "trial")
+    html += '<p class="welcome-msg" role="status">' + esc(ui.premiumWelcome.message) + '</p>';
+  html += '<button type="button" class="primary welcome-start" data-act="welcome-start">Começar a aproveitar</button>';
+  html += '</div></div>';
+  return html;
+}
+// Aviso forte UMA vez por dia faltando 2 dias (ou no último dia) do
+// trial: lista o que ela vai perder no momento de decisão, sem virar
+// propaganda diária. Quem pagou (vitalício/mensal) nunca vê; durante
+// o resto do trial, só o contador discreto do banner no painel.
+function trialEndingKey(){
+  var st = licenseStatus();
+  if(st.kind !== "trial" || st.daysLeft > 2 || !license.trialEndsAt) return null;
+  return license.trialEndsAt + ":" + todayStr();
+}
+function dismissTrialEnding(){
+  var key = trialEndingKey();
+  if(key){
+    try{ localStorage.setItem(TRIAL_ENDING_KEY, key); }catch(e){}
+    ui.trialEndingDismissedFor = key;
+  }
+}
+function trialEndingHtml(){
+  var key = trialEndingKey();
+  if(!key || ui.trialEndingDismissedFor === key) return "";
+  if(ui.tutorial.open || ui.premiumWelcome) return "";
+  if(ui.sheet && ui.sheet.kind === "premium") return "";
+  try{ if(localStorage.getItem(TRIAL_ENDING_KEY) === key) return ""; }catch(e){}
+  var st = licenseStatus();
+  var title = st.daysLeft <= 1 ? "Último dia do seu teste grátis"
+    : "Seu teste acaba em " + st.daysLeft + " dias";
+  var html = '<div class="overlay welcome-overlay" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">';
+  html += '<div class="sheet welcome-sheet">';
+  html += '<span class="ending-ico">' + icon("clock", 30) + '</span>';
+  html += '<h2 class="display welcome-title">' + esc(title) + '</h2>';
+  html += '<p class="welcome-sub">Quando o teste acabar, estas funções fecham — ' +
+    'olha tudo que você vai perder:</p>';
+  html += premiumBenefitsHtml();
+  html += '<p class="welcome-note">Pra continuar com tudo: <b>vitalício R$ 29,90</b> ' +
+    '(pagamento único) ou <b>mensal R$ 14,90</b>. E fique tranquila: seus dados ' +
+    'continuam aqui, com ou sem Premium.</p>';
+  html += '<button type="button" class="primary welcome-start" data-act="trial-ending-plans">' +
+    'Ver planos e garantir o Premium</button>';
+  html += '<button type="button" class="ghost ending-later" data-act="trial-ending-close">' +
+    'Agora não, continuar usando</button>';
+  html += '</div></div>';
+  return html;
 }
 function trialOfferHtml(st){
   if(!st.trialAvailable) return "";
   return '<div class="trial-box">' +
     '<p class="trial-title display">Teste o Premium grátis por ' + TRIAL_DAYS + ' dias</p>' +
-    '<p>Deguste todas as funções Premium sem cartão e sem cadastro. ' +
-    'Quando o teste acabar, seus dados continuam aqui — só as funções Premium fecham.</p>' +
+    '<p>Sem cartão e sem cadastro, você libera <b>tudo isto</b> — não é só Valores:</p>' +
+    premiumBenefitsHtml() +
+    '<p>Quando o teste acabar, seus dados continuam aqui — só as funções Premium fecham.</p>' +
     '<button type="button" class="primary" data-act="start-trial">' +
     icon("star", 18) + ' Começar teste grátis de ' + TRIAL_DAYS + ' dias</button></div>';
 }
@@ -1627,8 +1747,13 @@ function premiumSheetHtml(){
   html += premiumStatusHtml(st);
   html += trialOfferHtml(st);
   html += '<p class="premium-intro">No <b>grátis</b> você já tem clientes, agenda, pacotes, serviços, ' +
-    'ícones de WhatsApp/ligar e backup manual. O <b>Premium</b> libera:</p>';
-  html += premiumFeatureListHtml();
+    'ícones de WhatsApp/ligar e backup manual. ' +
+    (st.trialAvailable
+      ? 'O Premium é tudo que está na caixa verde acima — os dois planos abaixo liberam o mesmo conjunto:'
+      : st.premium
+        ? 'Seu Premium libera tudo isto:'
+        : 'Sem o Premium, você fica sem tudo isto:') + '</p>';
+  if(!st.trialAvailable) html += premiumBenefitsHtml();
   html += '<div class="plan-grid">' +
     '<div class="plan-card destaque">' +
       '<span class="plan-tag">Pagamento único</span>' +
@@ -1680,6 +1805,10 @@ function lockedCardHtml(title, text){
     '<p class="locked-title display">' + esc(title) + '</p>' +
     '<p class="locked-text">' + esc(text) + '</p>' +
     (st.trialAvailable
+      ? '<p class="locked-benefits-title">No teste grátis de ' + TRIAL_DAYS +
+        ' dias você libera tudo isto — não é só Valores:</p>' + premiumBenefitsHtml()
+      : "") +
+    (st.trialAvailable
       ? '<button type="button" class="primary" data-act="start-trial">' + icon("star", 18) +
         ' Testar grátis por ' + TRIAL_DAYS + ' dias</button>'
       : "") +
@@ -1692,9 +1821,11 @@ function premiumBannerHtml(){
   var inner = null, cls = "banner";
   if(st.kind === "trial"){
     cls += st.daysLeft <= 2 ? " warn" : "";
-    inner = icon("star", 18) + '<span><b>Premium de teste</b> — ' +
+    inner = icon("star", 18) +
+      '<button type="button" class="banner-text" data-act="open-premium" aria-label="Ver planos Premium">' +
+      '<b>Premium de teste</b> · ' +
       (st.daysLeft === 1 ? "último dia!" : "faltam " + st.daysLeft + " dias") +
-      '.</span><button type="button" class="banner-cta" data-act="open-premium">Ver planos</button>';
+      '.</button><button type="button" class="banner-cta" data-act="open-premium">Ver planos</button>';
   }else if(st.kind === "mensal" && st.daysLeft <= 5){
     cls += st.daysLeft <= 2 ? " warn" : "";
     inner = icon("clock", 18) + '<span><b>Premium mensal</b> vence em ' +
@@ -1794,7 +1925,7 @@ var TUTORIAL_STEPS = [
   {tag: "Premium", icon: "chart", title: "Relatórios e sua marca",
    text: "Faturamento por mês, serviço que mais vende e cliente que mais gasta. E a personalização: o nome da clínica e da profissional do seu jeito."},
   {tag: "Premium", icon: "lock", title: "Teste antes de pagar",
-   text: "Deguste o Premium grátis por " + TRIAL_DAYS + " dias, sem cartão e sem cadastro. Depois: vitalício por R$ 29,90 (pagamento único, backup no celular) ou mensal por R$ 14,90 por licença."}
+   text: "Deguste o Premium grátis por " + TRIAL_DAYS + " dias, sem cartão e sem cadastro: Valores completo, painel inteligente, relatórios e personalização — não é só Valores. Depois: vitalício por R$ 29,90 (pagamento único, backup no celular) ou mensal por R$ 14,90 por licença."}
 ];
 function tutorialHtml(){
   var t = ui.tutorial;
@@ -1983,13 +2114,16 @@ document.addEventListener("click",function(ev){
   else if(act==="start-trial"){
     var trialErr=startTrial();
     if(trialErr){ notify(trialErr); }
-    else{
-      ui.sheet=null; ui.bannerDismissed=false;
-      notify("Teste grátis ativado! Premium liberado por "+TRIAL_DAYS+" dias. Aproveite!");
-    }
+    else showPremiumWelcome("");
+  }
+  else if(act==="welcome-start"){
+    ui.premiumWelcome=null; ui.selectedClientId=null; ui.tab="inicio";
+    render(); window.scrollTo(0,0);
   }
   else if(act==="copy-text") copyText(el.getAttribute("data-text")||"", el.getAttribute("data-msg")||"Copiado.");
   else if(act==="banner-close"){ ui.bannerDismissed=true; render(); }
+  else if(act==="trial-ending-plans"){ dismissTrialEnding(); openPremiumSheet(); }
+  else if(act==="trial-ending-close"){ dismissTrialEnding(); render(); }
   else if(act==="open-tutorial"){ ui.sheet=null; openTutorial(); }
   else if(act==="tutorial-next"){ ui.tutorial.step=Math.min(ui.tutorial.step+1,TUTORIAL_STEPS.length-1); render(); }
   else if(act==="tutorial-back"){ ui.tutorial.step=Math.max(ui.tutorial.step-1,0); render(); }
@@ -1998,7 +2132,7 @@ document.addEventListener("click",function(ev){
     closeTutorial();
     var tErr=startTrial();
     if(tErr) notify(tErr);
-    else { ui.bannerDismissed=false; notify("Teste grátis ativado! Premium liberado por "+TRIAL_DAYS+" dias. Aproveite!"); }
+    else showPremiumWelcome("");
   }
   else if(act==="tutorial-premium"){ closeTutorial(); openPremiumSheet(); }
   else if(act==="sheet-close") closeSheet();
@@ -2218,8 +2352,7 @@ document.addEventListener("submit",function(ev){
   else if(form==="premium"){
     var res=activateLicense(f.code);
     if(!res.ok) return fail(res.message);
-    ui.sheet=null; ui.bannerDismissed=false;
-    notify(res.message);
+    showPremiumWelcome(res.message);
   }
   else if(form==="settings"){
     if(!isPremium()){ ui.sheet=null; openPremiumSheet(); return; }
