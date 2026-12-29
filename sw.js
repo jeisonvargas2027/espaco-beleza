@@ -1,6 +1,6 @@
 // Agenda Beleza — service worker network-first
 // Busca a página nova online; só usa a cópia guardada quando estiver offline.
-const CACHE = "agenda-beleza-v6";
+const CACHE = "agenda-beleza-v7";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

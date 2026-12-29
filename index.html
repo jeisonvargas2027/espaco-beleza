@@ -290,6 +290,19 @@
   .tutorial-actions .ghost{flex:0 0 auto}
   .tutorial-next{flex:1}
   .tab-lock{display:inline-flex;vertical-align:-2px;margin-left:3px;color:var(--gold)}
+  /* ---------- profissões ---------- */
+  .prof-overlay{z-index:90;align-items:center;padding:16px}
+  .prof-sheet{border-radius:28px;max-width:480px;max-height:94dvh;overflow-y:auto;padding:20px}
+  .prof-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .prof-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:16px;padding:14px 10px;min-height:52px;font-size:15.5px;font-weight:600}
+  .prof-btn.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .prof-examples{list-style:none;margin:0;padding:14px 16px;border:1px solid var(--border);
+    border-radius:16px;background:var(--surface);display:flex;flex-direction:column;gap:7px}
+  .prof-examples li{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+  .prof-examples .dur{color:var(--dim);font-size:13.5px;font-weight:600;flex:0 0 auto}
+  .prof-stack{display:flex;flex-direction:column;gap:12px}
+  .prof-note{margin:0;font-size:14px;color:var(--dim);line-height:1.55}
   @media (prefers-reduced-motion:reduce){.bar>i,.tutorial-progress i{transition:none}}
 </style>
 </head>
@@ -299,7 +312,7 @@
 (function(){
 "use strict";
 var LS_KEY = "espaco-elisa-speck-v1";
-var VERSION_SEAL = "Versão 29/12 — lembretes do trial";
+var VERSION_SEAL = "Versão 29/12 — profissões + duração por serviço";
 
 var STATUS_LABEL = {agendado:"Agendado",confirmado:"Confirmado",realizado:"Realizado",faltou:"Faltou",cancelado:"Cancelado"};
 var STATUS_STYLE = {
@@ -311,14 +324,40 @@ var STATUS_STYLE = {
 };
 var METHOD_LABEL = {pix:"Pix",cartao:"Cartão",dinheiro:"Dinheiro",transferencia:"Transferência",outro:"Outro"};
 var METHODS = ["pix","cartao","dinheiro","transferencia","outro"];
-var EXAMPLE_SERVICES = [
-  {name:"Massagem Relaxante",durationMin:60,priceCents:12000,description:"Exemplo editável — ajuste duração e valor."},
-  {name:"Massagem Terapêutica",durationMin:60,priceCents:14000,description:"Exemplo editável — ajuste duração e valor."},
-  {name:"Drenagem Linfática",durationMin:60,priceCents:13000,description:"Exemplo editável — ajuste duração e valor."},
-  {name:"Massagem Modeladora",durationMin:50,priceCents:13000,description:"Exemplo editável — ajuste duração e valor."},
-  {name:"Reflexologia Podal",durationMin:40,priceCents:9000,description:"Exemplo editável — ajuste duração e valor."},
-  {name:"Massagem com Pedras Quentes",durationMin:75,priceCents:18000,description:"Exemplo editável — ajuste duração e valor."}
+// Um app só, várias profissões. Perfil é preferência, nunca porta que
+// fecha: escolha na primeira abertura (com "Decidir depois") e troca
+// livre nas Configurações. Exemplos com duração típica e preço zerado
+// (editável — ela coloca o valor dela); nunca apaga nem duplica.
+var PROFESSIONS = [
+  {id:"massagem",label:"Massagem",unit:"sessão",units:"sessões",client:"cliente",clients:"clientes",fem:true,
+   servicesHint:"Tipos de massagem oferecidos, com duração e preço. Toque em um serviço para editar.",
+   examples:[{name:"Massagem Relaxante",durationMin:60},{name:"Massagem Terapêutica",durationMin:60},
+     {name:"Drenagem Linfática",durationMin:50},{name:"Massagem com Pedras Quentes",durationMin:90},
+     {name:"Quick Massage",durationMin:20}]},
+  {id:"manicure",label:"Manicure/Pedicure",unit:"atendimento",units:"atendimentos",client:"cliente",clients:"clientes",
+   servicesHint:"Serviços de manicure e pedicure, com duração e preço. Toque em um serviço para editar.",
+   examples:[{name:"Mão",durationMin:45},{name:"Pé",durationMin:60},{name:"Mão e Pé",durationMin:90},
+     {name:"Alongamento",durationMin:120},{name:"Manutenção",durationMin:60}]},
+  {id:"cabelo",label:"Cabelo/Barbearia",unit:"atendimento",units:"atendimentos",client:"cliente",clients:"clientes",
+   servicesHint:"Serviços de cabelo e barbearia, com duração e preço. Toque em um serviço para editar.",
+   examples:[{name:"Corte",durationMin:45},{name:"Escova",durationMin:45},{name:"Coloração",durationMin:120},
+     {name:"Barba",durationMin:30},{name:"Progressiva",durationMin:150}]},
+  {id:"estetica",label:"Estética",unit:"sessão",units:"sessões",client:"cliente",clients:"clientes",fem:true,
+   servicesHint:"Procedimentos de estética, com duração e preço. Toque em um serviço para editar.",
+   examples:[{name:"Limpeza de Pele",durationMin:60},{name:"Peeling",durationMin:45},
+     {name:"Depilação",durationMin:30},{name:"Design de Sobrancelha",durationMin:30}]},
+  {id:"personal",label:"Personal/Academia",unit:"treino",units:"treinos",client:"aluno(a)",clients:"alunos",
+   servicesHint:"Tipos de treino e avaliação, com duração e preço. Toque em um serviço para editar.",
+   examples:[{name:"Treino Personalizado",durationMin:60},{name:"Avaliação Física",durationMin:45},
+     {name:"Aula Experimental",durationMin:60}]},
+  {id:"outro",label:"Outro",unit:"atendimento",units:"atendimentos",client:"cliente",clients:"clientes",
+   servicesHint:"Serviços oferecidos, com duração e preço. Toque em um serviço para editar.",
+   examples:[{name:"Atendimento",durationMin:60}]}
 ];
+function profById(id){ return PROFESSIONS.find(function(x){return x.id===id;}) || null; }
+function prof(){ return profById(data.settings.profession) || PROFESSIONS[0]; }
+function cap(w){ return w.charAt(0).toUpperCase()+w.slice(1); }
+function g(masc,fem){ return prof().fem ? fem : masc; }
 var NAME_SUGGESTIONS = ["Minha Clínica","Espaço Beleza","Essência — Massoterapia","Toque de Beleza","Serena — Massagem & Bem-Estar","Studio Beleza"];
 
 
@@ -544,7 +583,7 @@ function firstName(name){return String(name||"").split(" ")[0]||name;}
 function remaining(pkg){return pkg.totalSessions-pkg.usedSessions;}
 function pkgAlerts(pkg){
   var alerts=[];var left=remaining(pkg);var today=todayStr();
-  if(left>0&&left<=2) alerts.push(left===1?"Última sessão":"Restam "+left+" sessões");
+  if(left>0&&left<=2) alerts.push(left===1?"Resta 1 "+prof().unit:"Restam "+left+" "+prof().units);
   if(pkg.validUntil&&left>0){
     if(pkg.validUntil<today) alerts.push("Vencido");
     else if(pkg.validUntil<=addDays(today,7)) alerts.push("Vence "+fmtDateShort(pkg.validUntil));
@@ -606,11 +645,11 @@ function reminderMessage(client,appt){
 function birthdayMessage(client){
   return "Olá, "+firstName(client.name)+"! Aqui é a "+data.settings.ownerName+", do "+data.settings.clinicName+". "+
     "Passando para te desejar um feliz aniversário, com muita saúde e bem-estar! "+
-    "Quando quiser, te espero para uma sessão relaxante. Um abraço!";
+    "Quando quiser, te espero para "+(data.settings.profession==="personal"?"um treino":(!data.settings.profession||data.settings.profession==="massagem")?"uma sessão relaxante":"um atendimento")+". Um abraço!";
 }
 function winBackMessage(client){
   return "Olá, "+firstName(client.name)+"! Aqui é a "+data.settings.ownerName+", do "+data.settings.clinicName+". "+
-    "Faz um tempinho que não nos vemos e lembrei de você. Que tal agendar uma sessão para relaxar? "+
+    "Faz um tempinho que não nos vemos e lembrei de você. Que tal agendar "+(prof().unit==="treino"?"um treino":prof().unit==="sessão"?"uma sessão para relaxar":"um atendimento")+"? "+
     "Me chama por aqui que a gente combina um horário.";
 }
 
@@ -671,13 +710,12 @@ function contactHtml(client,message,opts){
 
 // ---------- state ----------
 function freshState(){
-  var services = EXAMPLE_SERVICES.map(function(s,i){
-    return {id:i+1,name:s.name,durationMin:s.durationMin,priceCents:s.priceCents,description:s.description,active:true};
-  });
+  // Instalação nova: pergunta a profissão na primeira abertura e só
+  // então oferece os serviços de exemplo da profissão escolhida.
   return {
-    settings:{clinicName:"Minha Clínica",ownerName:"Profissional"},
-    clients:[],services:services,appointments:[],packages:[],payments:[],
-    nextId:{client:1,service:services.length+1,appointment:1,package:1,payment:1}
+    settings:{clinicName:"Minha Clínica",ownerName:"Profissional",profession:null,professionAsked:false},
+    clients:[],services:[],appointments:[],packages:[],payments:[],
+    nextId:{client:1,service:1,appointment:1,package:1,payment:1}
   };
 }
 function normalizeState(raw){
@@ -686,9 +724,23 @@ function normalizeState(raw){
   if(raw.settings&&typeof raw.settings==="object"){
     st.settings.clinicName = String(raw.settings.clinicName||st.settings.clinicName);
     st.settings.ownerName = String(raw.settings.ownerName||st.settings.ownerName);
+    st.settings.profession = profById(raw.settings.profession) ? raw.settings.profession : null;
+    // Quem já usava (ou backup antigo, sem o campo) não é forçado a
+    // responder: troca a profissão nas Configurações quando quiser.
+    st.settings.professionAsked = typeof raw.settings.professionAsked==="boolean"
+      ? raw.settings.professionAsked : true;
   }
   ["clients","services","appointments","packages","payments"].forEach(function(k){
     if(Array.isArray(raw[k])) st[k]=raw[k].filter(function(x){return x&&typeof x==="object"&&typeof x.id==="number";});
+  });
+  // Backup antigo sem duração: assume 60 min (padrão), sem quebrar nada.
+  st.services.forEach(function(sv){
+    if(!(Number(sv.durationMin)>=5)) sv.durationMin=60;
+    if(typeof sv.priceCents!=="number") sv.priceCents=0;
+    if(sv.active===undefined) sv.active=true;
+  });
+  st.appointments.forEach(function(a){
+    if(!(Number(a.durationMin)>=5)) a.durationMin=60;
   });
   st.nextId = {client:1,service:1,appointment:1,package:1,payment:1};
   var map={client:"clients",service:"services",appointment:"appointments",package:"packages",payment:"payments"};
@@ -718,7 +770,7 @@ var ui = {
   selectedClientId:null, search:"",
   agendaMode:"dia", agendaDate:todayStr(),
   pkgFilter:"ativos", payFilter:"todos",
-  payMonth:todayStr().slice(0,7), payAllMonths:false
+  payMonth:todayStr().slice(0,7), payAllMonths:false, professionPending:null
 };
 var toastTimer = null;
 function notify(msg){
@@ -768,6 +820,24 @@ function deleteServiceOp(id){
   data.services=data.services.filter(function(s){return s.id!==id;});
   save();
 }
+function setProfessionOp(id,addExamples){
+  var info=profById(id); if(!info) return 0;
+  data.settings.profession=id;
+  data.settings.professionAsked=true;
+  var added=0;
+  if(addExamples){
+    var names={};
+    data.services.forEach(function(sv){ names[String(sv.name||"").trim().toLowerCase()]=true; });
+    info.examples.forEach(function(ex){
+      if(names[ex.name.toLowerCase()]) return;
+      data.services.push({id:data.nextId.service++,name:ex.name,durationMin:ex.durationMin,
+        priceCents:0,description:"Exemplo editável — ajuste duração e valor.",active:true});
+      added++;
+    });
+  }
+  save();
+  return added;
+}
 function saveAppointmentOp(f,id){
   var clientId=Number(f.clientId), service=byId(data.services,Number(f.serviceId));
   var packageId=Number(f.packageId)||null;
@@ -779,7 +849,7 @@ function saveAppointmentOp(f,id){
     if(pkg.clientId!==clientId) return "Este pacote pertence a outra cliente.";
     if(willDeduct){
       var returnedHere=(old&&old.packageDeducted&&old.packageId===packageId)?1:0;
-      if(pkg.usedSessions-returnedHere>=pkg.totalSessions) return "Este pacote não tem sessões restantes.";
+      if(pkg.usedSessions-returnedHere>=pkg.totalSessions) return "Este pacote não tem "+prof().units+" restantes.";
     }
   }
   if(old&&old.packageDeducted&&old.packageId!==null){
@@ -803,7 +873,7 @@ function setAppointmentStatusOp(id,status){
   var pkg=appt.packageId!==null?byId(data.packages,appt.packageId):null;
   if(willDeduct&&!already){
     if(!pkg) return "Pacote não encontrado.";
-    if(pkg.usedSessions>=pkg.totalSessions) return "Este pacote não tem sessões restantes.";
+    if(pkg.usedSessions>=pkg.totalSessions) return "Este pacote não tem "+prof().units+" restantes.";
   }
   if(already&&!willDeduct&&pkg) adjustPackageUsed(pkg,-1);
   appt.status=status; appt.packageDeducted=willDeduct;
@@ -843,8 +913,8 @@ function savePackageOp(f,id){
 function adjustPackageOp(id,delta){
   var pkg=byId(data.packages,id);
   if(!pkg) return "Pacote não encontrado.";
-  if(delta===1&&pkg.usedSessions>=pkg.totalSessions) return "Este pacote não tem sessões restantes.";
-  if(delta===-1&&pkg.usedSessions<=0) return "Nenhuma sessão foi usada neste pacote ainda.";
+  if(delta===1&&pkg.usedSessions>=pkg.totalSessions) return "Este pacote não tem "+prof().units+" restantes.";
+  if(delta===-1&&pkg.usedSessions<=0) return g("Nenhum ","Nenhuma ")+prof().unit+" foi "+g("usado","usada")+" neste pacote ainda.";
   adjustPackageUsed(pkg,delta); save(); return null;
 }
 function deletePackageOp(id){
@@ -962,11 +1032,11 @@ function pkgCard(pkg){
     (pkg.validUntil?" · válido até "+fmtDateShort(pkg.validUntil):"")+'</p>';
   html+='</div><div style="flex:0 0 auto;text-align:right">';
   html+='<p class="display" style="margin:0;font-size:32px;font-weight:600;line-height:1">'+left+'</p>';
-  html+='<p style="margin:2px 0 0;font-size:12px;color:var(--dim)">'+(left===1?"sessão restante":"sessões restantes")+'</p>';
+  html+='<p style="margin:2px 0 0;font-size:12px;color:var(--dim)">'+(left===1?prof().unit+" restante":prof().units+" restantes")+'</p>';
   html+='</div></div>';
-  html+='<div class="bar" role="progressbar" aria-valuenow="'+pkg.usedSessions+'" aria-valuemin="0" aria-valuemax="'+pkg.totalSessions+'" aria-label="'+pkg.usedSessions+' de '+pkg.totalSessions+' sessões usadas">'+
+  html+='<div class="bar" role="progressbar" aria-valuenow="'+pkg.usedSessions+'" aria-valuemin="0" aria-valuemax="'+pkg.totalSessions+'" aria-label="'+pkg.usedSessions+' de '+pkg.totalSessions+' '+prof().units+' '+g("usados","usadas")+'">'+
     '<i class="'+(left<=2&&left>0?"low":"")+'" style="width:'+pct+'%"></i></div>';
-  html+='<p class="muted" style="margin:6px 0 0">'+pkg.usedSessions+' de '+pkg.totalSessions+' sessões usadas</p>';
+  html+='<p class="muted" style="margin:6px 0 0">'+pkg.usedSessions+' de '+pkg.totalSessions+' '+prof().units+' '+g("usados","usadas")+'</p>';
   html+='</button>';
   if(premium&&outstanding>0){
     html+='<p class="alert-box" role="alert">'+icon("alert",19)+'<span>Falta pagar '+fmtMoney(outstanding)+
@@ -978,8 +1048,8 @@ function pkgCard(pkg){
   }
   html+='<div class="chips mt3">';
   if(left>0){
-    html+='<button type="button" class="chip accent" data-act="schedule-pkg" data-id="'+pkg.id+'">'+icon("calendar",15)+' Agendar sessão</button>';
-    html+='<button type="button" class="chip soft" data-act="pkg-adjust" data-id="'+pkg.id+'" data-delta="1">Baixar 1 sessão</button>';
+    html+='<button type="button" class="chip accent" data-act="schedule-pkg" data-id="'+pkg.id+'">'+icon("calendar",15)+' Agendar '+prof().unit+'</button>';
+    html+='<button type="button" class="chip soft" data-act="pkg-adjust" data-id="'+pkg.id+'" data-delta="1">Baixar 1 '+prof().unit+'</button>';
   }
   if(pkg.usedSessions>0)
     html+='<button type="button" class="chip plain-dim" data-act="pkg-adjust" data-id="'+pkg.id+'" data-delta="-1">Devolver 1</button>';
@@ -998,7 +1068,7 @@ function paymentRow(payment){
   html+='<p class="truncate" style="margin:0;font-weight:500">'+esc(payment.description)+'</p>';
   html+='<p class="muted" style="margin:0">'+(date?fmtDateShort(date)+" · ":"")+
     esc(METHOD_LABEL[payment.method]||payment.method)+(client?" · "+esc(client.name):"")+
-    (payment.packageId?" · pacote":(payment.appointmentId?" · sessão":""))+'</p>';
+    (payment.packageId?" · pacote":(payment.appointmentId?" · "+prof().unit:""))+'</p>';
   html+='</div><div style="flex:0 0 auto;text-align:right">';
   html+='<p class="display" style="margin:0;font-size:25px;font-weight:600;line-height:1;color:'+(payment.status==="pago"?"var(--accent)":"var(--danger)")+'">'+fmtMoney(payment.amountCents)+'</p>';
   html+='<p style="margin:4px 0 0;font-size:12px;font-weight:600;color:'+(payment.status==="pago"?"var(--dim)":"var(--danger)")+'">'+
@@ -1070,17 +1140,17 @@ function inicioView(){
         : "")+'</div>';
   }else{
     html+='<p class="big2 display">Nenhum horário marcado</p>';
-    html+='<p class="sub" style="margin-top:4px">Que tal agendar a próxima sessão?</p>';
+    html+='<p class="sub" style="margin-top:4px">Que tal agendar '+g('o próximo','a próxima')+' '+prof().unit+'?</p>';
     html+='<button type="button" class="white-btn" data-act="new-appt">+ Novo agendamento</button>';
   }
   html+='</div>';
   html+=premium?statsHtml([
-    {label:"Sessões na semana",value:String(weekSessions)},
+    {label:cap(prof().units)+" na semana",value:String(weekSessions)},
     {label:"Faturamento do mês",value:fmtMoney(monthRevenue)},
     {label:"A receber",value:fmtMoney(pendingTotal),danger:pendingTotal>0}
   ]):statsHtml([
-    {label:"Sessões na semana",value:String(weekSessions)},
-    {label:"Clientes cadastradas",value:String(data.clients.length)},
+    {label:cap(prof().units)+" na semana",value:String(weekSessions)},
+    {label:cap(prof().clients)+" "+(data.settings.profession==="personal"?"cadastrados":"cadastradas"),value:String(data.clients.length)},
     {label:"Pacotes ativos",value:String(data.packages.filter(function(p){return remaining(p)>0;}).length)}
   ]);
   if(premium&&unpaidPackages.length){
@@ -1114,7 +1184,7 @@ function inicioView(){
     html+='<div class="stack">'+away.map(function(x){
       return '<article class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">'+
         '<div class="grow"><p class="semibold truncate" style="margin:0">'+esc(x.client.name)+'</p>'+
-        '<p class="muted" style="margin:0">Última sessão em '+(x.last?fmtDateShort(x.last):"—")+
+        '<p class="muted" style="margin:0">Último(a) '+prof().unit+' em '+(x.last?fmtDateShort(x.last):"—")+
         (x.client.phone?" · "+esc(x.client.phone):"")+'</p></div>'+
         contactHtml(x.client,winBackMessage(x.client))+'</article>';
     }).join("")+'</div>';
@@ -1183,11 +1253,11 @@ function clientesView(){
     html+=clientPkgs.length?'<div class="stack">'+clientPkgs.map(pkgCard).join("")+'</div>'
       :'<p class="dashed-note">Nenhum pacote ainda.</p>';
     var clientAppts=apptsSorted().filter(function(a){return a.clientId===selected.id;});
-    html+=sectionTitle("Histórico de sessões");
+    html+=sectionTitle("Histórico de "+prof().units);
     html+=clientAppts.length?'<div class="stack">'+clientAppts.slice().reverse().map(function(appt){
         return '<div><p class="muted" style="margin:0 0 6px;font-weight:500">'+esc(fmtDateLong(appt.date))+'</p>'+apptCard(appt)+'</div>';
       }).join("")+'</div>'
-      :'<p class="dashed-note">Nenhuma sessão registrada ainda.</p>';
+      :'<p class="dashed-note">'+g('Nenhum','Nenhuma')+' '+prof().unit+' '+g('registrado','registrada')+' ainda.</p>';
     var clientPays=paymentsSorted().filter(function(p){return p.clientId===selected.id;});
     html+=sectionTitle("Pagamentos");
     if(!isPremium()){
@@ -1199,7 +1269,7 @@ function clientesView(){
       :'<p class="dashed-note">Nenhum pagamento registrado.</p>';
     return html;
   }
-  var html=sectionTitle("Clientes",
+  var html=sectionTitle(cap(prof().clients),
     '<button type="button" class="chip accent" data-act="new-client">'+icon("plus",15)+' Nova</button>');
   html+='<div class="search-wrap"><span class="sico">'+icon("search",18)+'</span>'+
     '<input id="client-search" aria-label="Buscar cliente por nome ou telefone" class="input with-icon" value="'+esc(ui.search)+'" placeholder="Buscar por nome ou telefone..." /></div>';
@@ -1211,7 +1281,7 @@ function clientesView(){
   });
   if(data.clients.length===0){
     html+=emptyState("users","Nenhuma cliente ainda",
-      "Cadastre a primeira cliente para começar a agendar sessões e vender pacotes.",
+      "Cadastre "+(data.settings.profession==="personal"?"o primeiro aluno":"a primeira cliente")+" para começar a agendar "+prof().units+" e vender pacotes.",
       '<button type="button" class="primary" data-act="new-client">'+icon("plus",18)+' Cadastrar cliente</button>');
   }else if(filtered.length===0){
     html+=emptyState("search","Nada encontrado",'Nenhuma cliente combina com "'+ui.search+'".');
@@ -1225,7 +1295,7 @@ function clientesView(){
       var clientOutstanding=data.packages.filter(function(p){return p.clientId===client.id;})
         .reduce(function(s,p){return s+packageOutstandingCents(p);},0);
       var parts=[client.phone||null,
-        leftTotal>0?leftTotal+" "+(leftTotal===1?"sessão em pacote":"sessões em pacotes"):null,
+        leftTotal>0?leftTotal+" "+(leftTotal===1?prof().unit+" em pacote":prof().units+" em pacotes"):null,
         next?"próxima: "+fmtDateShort(next.date)+" às "+next.startTime:null].filter(Boolean);
       return '<article class="card'+(isPremium()&&clientOutstanding>0?" danger":"")+'" style="display:flex;align-items:center;gap:12px">'+
         '<button type="button" class="card-btn" style="display:flex;align-items:center;gap:12px;min-width:0" data-act="open-client" data-id="'+client.id+'" aria-label="Abrir ficha de '+esc(client.name)+'">'+
@@ -1240,7 +1310,7 @@ function clientesView(){
 }
 
 function pacotesView(){
-  var html=sectionTitle("Pacotes de sessões",
+  var html=sectionTitle("Pacotes de "+prof().units,
     '<button type="button" class="chip accent" data-act="new-pkg">'+icon("plus",15)+' Vender</button>');
   html+='<div class="chips" style="margin-bottom:16px" role="group" aria-label="Filtrar pacotes">';
   [["ativos","Ativos"],["acabando","Acabando"],["faltaPagar","Falta pagar"],["concluidos","Concluídos"],["todos","Todos"]]
@@ -1258,7 +1328,7 @@ function pacotesView(){
   });
   if(data.packages.length===0){
     html+=emptyState("package","Nenhum pacote vendido ainda",
-      "Venda um pacote de sessões e acompanhe aqui quantas já foram usadas e quantas restam.",
+      "Venda um pacote de "+prof().units+" e acompanhe aqui "+g("quantos já foram usados e quantos restam","quantas já foram usadas e quantas restam")+".",
       '<button type="button" class="primary" data-act="new-pkg">'+icon("plus",18)+' Vender pacote</button>');
   }else if(filtered.length===0){
     html+=emptyState("package","Nada por aqui","Nenhum pacote neste filtro.");
@@ -1321,10 +1391,11 @@ function valoresView(){
 function servicosView(){
   var html=sectionTitle("Serviços",
     '<button type="button" class="chip accent" data-act="new-service">'+icon("plus",15)+' Novo</button>');
-  html+='<p class="muted" style="margin:0 0 16px">Tipos de massagem oferecidos, com duração e preço. Toque em um serviço para editar.</p>';
+  html+='<p class="muted" style="margin:0 0 16px">'+esc(prof().servicesHint)+
+    (data.settings.profession?"":" Defina sua profissão em Configurações → Minha profissão para ver exemplos da sua área.")+'</p>';
   if(data.services.length===0){
     html+=emptyState("leaf","Nenhum serviço cadastrado",
-      "Cadastre os tipos de massagem que você oferece, com duração e preço.",
+      "Cadastre os serviços que você oferece, cada um com a sua duração e preço — ou escolha sua profissão em Configurações para receber exemplos prontos.",
       '<button type="button" class="primary" data-act="new-service">'+icon("plus",18)+' Cadastrar serviço</button>');
   }else{
     html+='<div class="stack">'+servicesSorted().map(function(service){
@@ -1367,10 +1438,11 @@ function render(){
   html+='<main class="wrap">'+view+'<p class="version-seal">'+VERSION_SEAL+'</p></main>';
   html+='<nav class="bottom" aria-label="Navegação principal"><div class="grid">'+TABS.map(function(t){
     return '<button type="button" aria-pressed="'+(ui.tab===t.id)+'" class="'+(ui.tab===t.id?"on":"")+'" data-act="tab" data-tab="'+t.id+'">'+
-      icon(t.icon,22)+'<span>'+t.label+(t.id==="valores"&&!isPremium()?'<span class="tab-lock">'+icon("lock",11)+'</span>':"")+'</span><span class="dot"></span></button>';
+      icon(t.icon,22)+'<span>'+(t.id==="clientes"?cap(prof().clients):t.label)+(t.id==="valores"&&!isPremium()?'<span class="tab-lock">'+icon("lock",11)+'</span>':"")+'</span><span class="dot"></span></button>';
   }).join("")+'</div></nav>';
   if(ui.toast) html+='<div class="toast" role="status">'+esc(ui.toast)+'</div>';
   if(ui.sheet) html+=sheetHtml();
+  html+=professionOverlayHtml();
   html+=tutorialHtml();
   html+=premiumWelcomeHtml();
   html+=trialEndingHtml();
@@ -1383,6 +1455,62 @@ function render(){
   document.getElementById("app").innerHTML=html;
   document.title=data.settings.clinicName;
 }
+
+// ---------- escolha de profissão ----------
+// Primeira abertura (instalação nova, com "Decidir depois") e
+// Configurações (trocar quando quiser). Grátis, nunca apaga dados.
+function professionPickerHtml(decideLater){
+  var pending=profById(ui.professionPending);
+  if(pending){
+    var names={};
+    data.services.forEach(function(sv){ names[String(sv.name||"").trim().toLowerCase()]=true; });
+    var fresh=pending.examples.filter(function(ex){return !names[ex.name.toLowerCase()];});
+    var html='<div class="prof-stack">';
+    html+='<p style="margin:0;font-size:15.5px;line-height:1.55"><b>'+esc(pending.label)+
+      '</b> — quer que eu já deixe estes serviços de exemplo cadastrados, com a duração '+
+      'típica de cada um? O preço entra zerado pra você colocar o seu. '+
+      'Nada do que você já cadastrou é apagado.</p>';
+    html+='<ul class="prof-examples">'+pending.examples.map(function(ex){
+      return '<li><span>'+esc(ex.name)+
+        (names[ex.name.toLowerCase()]?' <span class="muted">(já cadastrado)</span>':"")+
+        '</span><span class="dur">'+ex.durationMin+' min</span></li>';
+    }).join("")+'</ul>';
+    if(fresh.length===0)
+      html+='<p class="prof-note">Todos já estão cadastrados — nada será duplicado.</p>';
+    html+='<button type="button" class="primary" data-act="prof-save" data-examples="1">'+
+      icon("check",18)+' '+(fresh.length>0?"Adicionar exemplos e salvar":"Salvar profissão")+'</button>';
+    html+='<button type="button" class="ghost wfull" data-act="prof-save" data-examples="0">'+
+      'Só salvar, sem exemplos</button>';
+    html+='<button type="button" class="delete-link" style="color:var(--dim)" data-act="prof-back">'+
+      'Voltar e escolher outra</button></div>';
+    return html;
+  }
+  var html='<div class="prof-stack"><div class="prof-grid" role="group" aria-label="Escolha a sua profissão">';
+  html+=PROFESSIONS.map(function(info){
+    var selected=data.settings.profession===info.id;
+    return '<button type="button" aria-pressed="'+selected+'" class="prof-btn'+(selected?" on":"")+
+      '" data-act="prof-pick" data-prof="'+info.id+'">'+esc(info.label)+'</button>';
+  }).join("");
+  html+='</div>';
+  html+='<p class="prof-note">O app se adapta: serviços de exemplo com a duração típica e as '+
+    'palavras certas (sessões, atendimentos, treinos). Escolheu errado ou mudou de área? '+
+    'Troca depois em <b>Configurações → Minha profissão</b>, sem perder nada.</p>';
+  if(decideLater)
+    html+='<button type="button" class="ghost wfull" data-act="prof-later">Decidir depois</button>';
+  html+='</div>';
+  return html;
+}
+function professionOverlayHtml(){
+  if(data.settings.professionAsked) return "";
+  return '<div class="overlay prof-overlay" role="dialog" aria-modal="true" aria-label="Qual é a sua profissão?">'+
+    '<div class="sheet prof-sheet">'+
+    '<span class="welcome-ico" style="background:var(--accent-soft);color:var(--accent)">'+icon("leaf",26)+'</span>'+
+    '<h2 class="display welcome-title">Qual é a sua profissão?</h2>'+
+    '<p class="welcome-sub" style="margin-bottom:16px">A Agenda Beleza funciona para várias '+
+    'profissões. Escolha a sua pra ela já vir do seu jeito — ou decida depois, sem travar nada.</p>'+
+    professionPickerHtml(true)+'</div></div>';
+}
+
 // ---------- sheets / forms ----------
 function fieldHtml(label,inner){
   return '<div><span class="field-label">'+esc(label)+'</span>'+inner+'</div>';
@@ -1425,7 +1553,13 @@ function clientFormHtml(){
 function serviceFormHtml(){
   var sh=ui.sheet,f=sh.f;
   var html='<form class="sheet-form" data-form="service">';
-  html+=fieldHtml("Nome do serviço *",inputHtml(f,"name",'aria-label="Nome do serviço" placeholder="Ex.: Massagem Relaxante"'+(sh.id?"":" autofocus")));
+  html+=fieldHtml("Nome do serviço *",inputHtml(f,"name",'aria-label="Nome do serviço" placeholder="Ex.: '+esc(prof().examples[0].name)+'"'+(sh.id?"":" autofocus")));
+  html+='<div><span class="field-label">Duração rápida</span><div class="chips">'+
+    [20,30,45,50,60,90,120].map(function(n){
+      return '<button type="button" class="chip'+(Number(f.duration)===n?" accent":"")+
+        '" aria-label="Duração de '+n+' minutos" data-act="duration-chip" data-n="'+n+'">'+n+' min</button>';
+    }).join("")+'</div>'+
+    '<p class="form-hint">A duração é de cada serviço: ao agendar, o horário final e o aviso de sobreposição usam esse tempo.</p></div>';
   html+='<div class="grid2">';
   html+=fieldHtml("Duração (min)",inputHtml(f,"duration",'aria-label="Duração em minutos" type="number" min="5" max="600" inputmode="numeric"'));
   html+=fieldHtml("Preço (R$)",inputHtml(f,"price",'aria-label="Preço em reais" placeholder="120,00" inputmode="decimal"'));
@@ -1459,8 +1593,8 @@ function appointmentFormHtml(){
     services.length?services.map(function(s){return {value:s.id,label:s.name+" · "+s.durationMin+" min · "+fmtMoney(s.priceCents)};}):[{value:0,label:"Nenhum serviço ativo"}],
     'aria-label="Serviço" data-rerender="1"'));
   if(clientPackages.length){
-    html+=fieldHtml("Usar sessão de pacote?",selectHtml(f,"packageId",
-      [{value:0,label:"Não — sessão avulsa"}].concat(clientPackages.map(function(p){
+    html+=fieldHtml("Usar "+prof().unit+" de pacote?",selectHtml(f,"packageId",
+      [{value:0,label:"Não — "+prof().unit+" "+g("avulso","avulsa")}].concat(clientPackages.map(function(p){
         return {value:p.id,label:"Pacote "+p.totalSessions+"x "+p.serviceName+" — restam "+remaining(p)};})),
       'aria-label="Pacote vinculado" data-rerender="1"'));
   }
@@ -1469,10 +1603,15 @@ function appointmentFormHtml(){
   html+=fieldHtml("Hora *",inputHtml(f,"time",'aria-label="Horário" type="time" required data-rerender="1"'));
   html+=fieldHtml("Minutos",inputHtml(f,"duration",'aria-label="Duração em minutos" type="number" min="5" max="600" inputmode="numeric" data-rerender="1"'));
   html+='</div>';
+  var svcSel=byId(data.services,Number(f.serviceId));
+  html+='<p class="form-hint">'+icon("clock",15)+' Termina às <b>'+endTime(f.time,durNum)+'</b>'+
+    (svcSel?' — duração do serviço: '+svcSel.durationMin+' min (ajuste em Minutos se precisar).':'.')+'</p>';
   if(conflicts.length){
-    html+='<p class="warn-box">'+icon("alert",18)+'<span>Atenção: já existe '+conflicts.map(function(c){
-      var cl=byId(data.clients,c.clientId);
-      return esc(cl?cl.name:"cliente")+" às "+esc(c.startTime);}).join(", ")+' nesse horário.</span></p>';
+    html+='<p class="warn-box" role="alert">'+icon("alert",18)+'<span>Atenção: este horário sobrepõe '+
+      conflicts.map(function(c){
+        var cl=byId(data.clients,c.clientId);
+        return esc(cl?cl.name:"cliente")+" ("+esc(c.startTime)+"–"+endTime(c.startTime,c.durationMin)+")";
+      }).join(", ")+'. Você pode salvar mesmo assim — quem manda na agenda é você.</span></p>';
   }
   html+='<div class="grid2">';
   html+=fieldHtml("Status",selectHtml(f,"status",
@@ -1483,13 +1622,13 @@ function appointmentFormHtml(){
     (usingPkg?"":esc(f.price))+'" placeholder="'+(usingPkg?"No pacote":"120,00")+'"'+(usingPkg?" disabled":"")+' />');
   html+='</div>';
   if(f.status==="realizado"&&usingPkg)
-    html+='<p class="form-hint">Ao salvar como realizado, uma sessão será baixada do pacote.</p>';
+    html+='<p class="form-hint">Ao salvar como realizado, 1 '+prof().unit+' será '+g('baixado','baixada')+' do pacote.</p>';
   html+=fieldHtml("Observações",
     '<textarea class="input" data-f="notes" rows="2" aria-label="Observações do agendamento" placeholder="Algo para lembrar nesse atendimento...">'+esc(f.notes)+'</textarea>');
   html+=formErrorHtml();
   html+='<button type="submit" class="primary">'+(sh.id?"Salvar alterações":"Agendar")+'</button>';
   if(sh.id){
-    if(isPremium()) html+='<button type="button" class="ghost wfull" data-act="pay-appt" data-id="'+sh.id+'">'+icon("wallet",16)+' Registrar pagamento desta sessão</button>';
+    if(isPremium()) html+='<button type="button" class="ghost wfull" data-act="pay-appt" data-id="'+sh.id+'">'+icon("wallet",16)+' Registrar pagamento deste '+prof().unit+'</button>';
     html+='<button type="button" class="delete-link" data-act="delete-appt">'+icon("trash",16)+' Excluir agendamento</button>';
   }
   html+='</form>';
@@ -1506,15 +1645,15 @@ function packageFormHtml(){
   var html='<form class="sheet-form" data-form="package">';
   html+=fieldHtml("Cliente *",selectHtml(f,"clientId",clientOptions(),'aria-label="Cliente"'));
   html+=fieldHtml("Serviço *",selectHtml(f,"serviceId",
-    services.length?services.map(function(s){return {value:s.id,label:s.name+" · "+fmtMoney(s.priceCents)+"/sessão"};}):[{value:0,label:"Nenhum serviço ativo"}],
+    services.length?services.map(function(s){return {value:s.id,label:s.name+" · "+fmtMoney(s.priceCents)+"/"+prof().unit};}):[{value:0,label:"Nenhum serviço ativo"}],
     'aria-label="Serviço" data-rerender="1"'));
   var totalChips='<div class="chips" style="margin-bottom:8px">'+[4,8,10,12].map(function(n){
-    return '<button type="button" class="chip'+(Number(f.total)===n?" accent":"")+'" aria-label="'+n+' sessões" data-act="pkg-total" data-n="'+n+'">'+n+' sessões</button>';
+    return '<button type="button" class="chip'+(Number(f.total)===n?" accent":"")+'" aria-label="'+n+' '+prof().units+'" data-act="pkg-total" data-n="'+n+'">'+n+' '+prof().units+'</button>';
   }).join("")+'</div>';
-  html+=fieldHtml("Número de sessões *",totalChips+
-    inputHtml(f,"total",'aria-label="Total de sessões" type="number" min="1" max="500" inputmode="numeric" data-rerender="1"'));
-  if(sh.id) html+=fieldHtml("Sessões já usadas",
-    inputHtml(f,"used",'aria-label="Sessões já usadas" type="number" min="0" max="500" inputmode="numeric"'));
+  html+=fieldHtml("Número de "+prof().units+" *",totalChips+
+    inputHtml(f,"total",'aria-label="Total de '+prof().units+'" type="number" min="1" max="500" inputmode="numeric" data-rerender="1"'));
+  if(sh.id) html+=fieldHtml(cap(prof().units)+" já "+g("usados","usadas"),
+    inputHtml(f,"used",'aria-label="'+cap(prof().units)+' já '+g("usados","usadas")+'" type="number" min="0" max="500" inputmode="numeric"'));
   html+='<div class="grid2">';
   html+=fieldHtml("Valor total (R$)",inputHtml(f,"price",'aria-label="Valor total em reais" placeholder="1.000,00" inputmode="decimal" data-price="1"'));
   html+=fieldHtml("Forma de pagamento",selectHtml(f,"method",methodOptions(),'aria-label="Forma de pagamento"'));
@@ -1573,6 +1712,12 @@ function settingsFormHtml(){
   var f=ui.sheet.f;
   var premium=isPremium();
   var html='<form class="sheet-form" data-form="settings">';
+  var currentProf=profById(data.settings.profession);
+  html+='<div class="backup-box"><h3>Minha profissão</h3>'+
+    '<p>'+(currentProf?('Hoje: <b>'+esc(currentProf.label)+'</b>. '):"Ainda não definida. ")+
+    'Troque quando quiser — grátis, sem perder nada. Ao trocar, ofereço os serviços '+
+    'de exemplo da profissão nova; os seus continuam aqui.</p>'+
+    professionPickerHtml(false)+'</div>';
   if(premium){
     html+=fieldHtml("Nome da clínica",inputHtml(f,"clinicName",'aria-label="Nome da clínica"'));
     html+='<div><span class="field-label">Sugestões de nome</span><div class="chips">'+NAME_SUGGESTIONS.map(function(name){
@@ -1616,7 +1761,7 @@ var PREMIUM_BENEFITS = [
   {icon: "chart", title: "Relatórios",
    text: "Faturamento por mês, serviço que mais vende e cliente que mais gasta, pra você enxergar como o negócio está indo."},
   {icon: "settings", title: "Personalização",
-   text: "O nome da sua clínica e o seu nome no app, do seu jeito."}
+   text: "O nome do seu negócio e o seu nome no app, do seu jeito."}
 ];
 function premiumBenefitsHtml(){
   return '<div class="benefits-box"><ul class="feature-list">' + PREMIUM_BENEFITS.map(function(b){
@@ -1682,7 +1827,7 @@ function dismissTrialEnding(){
 function trialEndingHtml(){
   var key = trialEndingKey();
   if(!key || ui.trialEndingDismissedFor === key) return "";
-  if(ui.tutorial.open || ui.premiumWelcome) return "";
+  if(!data.settings.professionAsked || ui.tutorial.open || ui.premiumWelcome) return "";
   if(ui.sheet && ui.sheet.kind === "premium") return "";
   try{ if(localStorage.getItem(TRIAL_ENDING_KEY) === key) return ""; }catch(e){}
   var st = licenseStatus();
@@ -1894,9 +2039,9 @@ function relatoriosHtml(){
     (topServices.length
       ? topServices.map(function(s, idx){
           return '<p class="report-line"><span>' + (idx + 1) + '. ' + esc(s.name) + '</span>' +
-            '<b>' + s.count + (s.count === 1 ? ' sessão' : ' sessões') + '</b></p>';
+            '<b>' + s.count + ' ' + (s.count === 1 ? prof().unit : prof().units) + '</b></p>';
         }).join("")
-      : '<p class="muted" style="margin:0">Ainda sem sessões realizadas ou pacotes vendidos.</p>') +
+      : '<p class="muted" style="margin:0">Ainda sem '+prof().units+' realizados ou pacotes vendidos.</p>') +
     '</div>';
   html += '<div class="card"><p class="semibold" style="margin:0 0 8px">Cliente que mais gasta</p>' +
     (topClients.length
@@ -1909,36 +2054,41 @@ function relatoriosHtml(){
   return html;
 }
 // ---------- tutorial ----------
-var TUTORIAL_STEPS = [
+function tutorialSteps(){
+  var pr = prof();
+  return [
   {tag: "Grátis", icon: "home", title: "Bem-vinda à Agenda Beleza",
-   text: "Clientes, agenda, pacotes e serviços são grátis, sem prazo. Na tela inicial você vê o próximo atendimento e a agenda do dia."},
-  {tag: "Grátis", icon: "users", title: "Clientes e serviços",
-   text: "Cadastre suas clientes (com aniversário e observações de saúde) e os tipos de massagem, com duração e preço. Ao lado do telefone ficam os ícones de WhatsApp, já com mensagem pronta, e de ligar."},
+   text: cap(pr.clients) + ", agenda, pacotes e serviços são grátis, sem prazo. Na tela inicial você vê o próximo atendimento e a agenda do dia. Funciona para massagem, manicure, cabelo, estética, personal e mais — a profissão você escolhe e pode trocar nas Configurações."},
+  {tag: "Grátis", icon: "users", title: cap(pr.clients) + " e serviços",
+   text: "Cadastre suas " + pr.clients + " (com aniversário e observações) e os serviços que você oferece, cada um com a sua duração e preço — " + pr.unit + " de 20, 45, 60, 90 minutos, do seu jeito. Ao lado do telefone ficam os ícones de WhatsApp, já com mensagem pronta, e de ligar."},
   {tag: "Grátis", icon: "calendar", title: "Agenda sem esforço",
-   text: "Agende por dia ou semana, confirme o horário e marque como realizado. Se a sessão for de pacote, uma sessão é baixada automaticamente."},
+   text: "Agende por dia ou semana: o horário final sai da duração do serviço e o app avisa se sobrepor outro atendimento (mas quem manda na agenda é você). Marque como realizado e, se for de pacote, 1 " + pr.unit + " é " + g("baixado","baixada") + " automaticamente."},
   {tag: "Grátis", icon: "package", title: "Pacotes e backup",
-   text: "Venda pacotes e acompanhe quantas sessões restam e a validade. Nas Configurações, o backup exportar/importar é liberado no grátis: guarde o arquivo e restaure ao trocar de celular."},
+   text: "Venda pacotes e acompanhe " + g("quantos","quantas") + " " + pr.units + " restam e a validade. Nas Configurações, o backup exportar/importar é liberado no grátis: guarde o arquivo e restaure ao trocar de celular."},
   {tag: "Premium", icon: "wallet", title: "Valores completo",
    text: "Filtro por mês, recebido × a receber, pendências e o aviso “Falta pagar R$ X” em vermelho nos pacotes — pra nunca esquecer de cobrar o restante."},
   {tag: "Premium", icon: "star", title: "Painel inteligente",
    text: "Aniversários próximos, hora de chamar de volta quem sumiu e pacotes acabando, tudo na tela inicial, com WhatsApp a um toque."},
   {tag: "Premium", icon: "chart", title: "Relatórios e sua marca",
-   text: "Faturamento por mês, serviço que mais vende e cliente que mais gasta. E a personalização: o nome da clínica e da profissional do seu jeito."},
+   text: "Faturamento por mês, serviço que mais vende e cliente que mais gasta. E a personalização: o nome do seu negócio e o seu nome, do seu jeito."},
   {tag: "Premium", icon: "lock", title: "Teste antes de pagar",
    text: "Deguste o Premium grátis por " + TRIAL_DAYS + " dias, sem cartão e sem cadastro: Valores completo, painel inteligente, relatórios e personalização — não é só Valores. Depois: vitalício por R$ 29,90 (pagamento único, backup no celular) ou mensal por R$ 14,90 por licença."}
-];
+  ];
+}
 function tutorialHtml(){
+  if(!data.settings.professionAsked) return "";
   var t = ui.tutorial;
   if(!t.open) return "";
-  var step = TUTORIAL_STEPS[t.step];
-  var last = t.step === TUTORIAL_STEPS.length - 1;
+  var steps = tutorialSteps();
+  var step = steps[t.step];
+  var last = t.step === steps.length - 1;
   var st = licenseStatus();
-  var pct = Math.round((t.step + 1) / TUTORIAL_STEPS.length * 100);
+  var pct = Math.round((t.step + 1) / steps.length * 100);
   var html = '<div class="overlay tutorial-overlay" role="dialog" aria-modal="true" aria-label="Tutorial do app">';
   html += '<div class="sheet tutorial-sheet">';
   html += '<div class="tutorial-progress" role="progressbar" aria-valuenow="' + (t.step + 1) +
-    '" aria-valuemin="1" aria-valuemax="' + TUTORIAL_STEPS.length + '"><i style="width:' + pct + '%"></i></div>';
-  html += '<p class="tutorial-count">Passo ' + (t.step + 1) + ' de ' + TUTORIAL_STEPS.length +
+    '" aria-valuemin="1" aria-valuemax="' + steps.length + '"><i style="width:' + pct + '%"></i></div>';
+  html += '<p class="tutorial-count">Passo ' + (t.step + 1) + ' de ' + steps.length +
     ' · <span class="tutorial-tag">' + esc(step.tag) + '</span></p>';
   html += '<span class="tutorial-ico">' + icon(step.icon, 30) + '</span>';
   html += '<h2 class="display tutorial-title">' + esc(step.title) + '</h2>';
@@ -2125,7 +2275,7 @@ document.addEventListener("click",function(ev){
   else if(act==="trial-ending-plans"){ dismissTrialEnding(); openPremiumSheet(); }
   else if(act==="trial-ending-close"){ dismissTrialEnding(); render(); }
   else if(act==="open-tutorial"){ ui.sheet=null; openTutorial(); }
-  else if(act==="tutorial-next"){ ui.tutorial.step=Math.min(ui.tutorial.step+1,TUTORIAL_STEPS.length-1); render(); }
+  else if(act==="tutorial-next"){ ui.tutorial.step=Math.min(ui.tutorial.step+1,tutorialSteps().length-1); render(); }
   else if(act==="tutorial-back"){ ui.tutorial.step=Math.max(ui.tutorial.step-1,0); render(); }
   else if(act==="tutorial-close") closeTutorial();
   else if(act==="tutorial-trial"){
@@ -2163,7 +2313,7 @@ document.addEventListener("click",function(ev){
   }
   else if(act==="edit-appt") openAppointmentSheet(byId(data.appointments,id));
   else if(act==="delete-appt"){
-    askConfirm("Excluir agendamento?","Excluir este agendamento? Se uma sessão tinha sido baixada do pacote, ela volta.","Excluir",function(){
+    askConfirm("Excluir agendamento?","Excluir este agendamento? Se 1 "+prof().unit+" tinha sido "+g("baixado","baixada")+" do pacote, "+g("ele","ela")+" volta.","Excluir",function(){
       deleteAppointmentOp(ui.sheet.id); ui.sheet=null; notify("Agendamento excluído.");
     });
   }
@@ -2173,7 +2323,7 @@ document.addEventListener("click",function(ev){
     var err2=setAppointmentStatusOp(id,status);
     if(err2){ notify(err2); return; }
     notify(status==="realizado"&&appt.packageId
-      ?"Sessão realizada — 1 sessão baixada do pacote."
+      ?"Realizado — 1 "+prof().unit+" "+g("baixado","baixada")+" do pacote."
       :"Status atualizado para "+STATUS_LABEL[status].toLowerCase()+".");
   }
   else if(act==="pay-appt"&&!isPremium()) openPremiumSheet();
@@ -2239,6 +2389,25 @@ document.addEventListener("click",function(ev){
   else if(act==="mark-paid"&&!isPremium()) openPremiumSheet();
   else if(act==="mark-paid"){ markPaymentPaidOp(id); notify("Recebimento registrado. Obrigada!"); }
   else if(act==="pay-status"){ ui.sheet.f.status=el.getAttribute("data-status"); render(); }
+  else if(act==="prof-pick"){ ui.professionPending=el.getAttribute("data-prof"); render(); }
+  else if(act==="prof-back"){ ui.professionPending=null; render(); }
+  else if(act==="prof-later"){
+    data.settings.professionAsked=true; ui.professionPending=null; save();
+    notify("Sem problema! Quando quiser, escolha em Configurações → Minha profissão.");
+  }
+  else if(act==="prof-save"){
+    var profId=ui.professionPending;
+    var withExamples=el.getAttribute("data-examples")==="1";
+    var added=setProfessionOp(profId,withExamples);
+    ui.professionPending=null;
+    var profLabel=(profById(profId)||{}).label||"";
+    notify(withExamples&&added>0
+      ? "Profissão definida: "+profLabel+". "+added+" serviço(s) de exemplo adicionado(s) — ajuste os valores na aba Serviços."
+      : "Profissão definida: "+profLabel+".");
+  }
+  else if(act==="duration-chip"){
+    if(ui.sheet){ ui.sheet.f.duration=el.getAttribute("data-n"); render(); }
+  }
   else if(act==="clinic-suggestion"){ ui.sheet.f.clinicName=el.getAttribute("data-name"); render(); }
   else if(act==="agenda-mode"){ ui.agendaMode=el.getAttribute("data-mode"); render(); }
   else if(act==="agenda-shift"){ ui.agendaDate=addDays(ui.agendaDate,Number(el.getAttribute("data-days"))); render(); }
@@ -2285,11 +2454,12 @@ document.addEventListener("change",function(ev){
     var key=el.getAttribute("data-f");
     ui.sheet.f[key]=el.value;
     if(ui.sheet.kind==="appointment"&&key==="clientId") ui.sheet.f.packageId=0;
-    if(ui.sheet.kind==="appointment"&&key==="serviceId"&&!ui.sheet.id){
+    if(ui.sheet.kind==="appointment"&&key==="serviceId"){
       var svc=byId(data.services,Number(el.value));
       if(svc){
+        // Duração vem do serviço (dá pra ajustar no campo Minutos).
         ui.sheet.f.duration=String(svc.durationMin);
-        if(Number(ui.sheet.f.packageId)===0) ui.sheet.f.price=moneyInput(svc.priceCents);
+        if(!ui.sheet.id&&Number(ui.sheet.f.packageId)===0) ui.sheet.f.price=moneyInput(svc.priceCents);
       }
     }
     if(ui.sheet.kind==="package"&&(key==="serviceId"||key==="total")) suggestPackagePrice();
@@ -2331,7 +2501,7 @@ document.addEventListener("submit",function(ev){
     if(!Number(f.clientId)) return fail("Escolha a cliente.");
     if(!byId(data.services,Number(f.serviceId))) return fail("Escolha o serviço.");
     var total=Number(f.total), used=Number(f.used);
-    if(!isFinite(total)||total<1) return fail("Informe o número de sessões do pacote.");
+    if(!isFinite(total)||total<1) return fail("Informe o número de "+prof().units+" do pacote.");
     if(used>total) return fail("Sessões usadas não podem passar do total.");
     var priceCents=parseMoney(f.price);
     var paidCents=sh.id?0:parseMoney(f.paid===""?f.price:f.paid);

@@ -1,7 +1,7 @@
 {
   "name": "Agenda Beleza",
   "short_name": "Agenda Beleza",
-  "description": "Agenda Beleza: agenda, clientes, pacotes de sessões e valores para massagem, estética e beleza.",
+  "description": "Agenda Beleza: agenda, clientes, pacotes e valores para massagem, manicure, cabelo, estética, personal e mais.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
