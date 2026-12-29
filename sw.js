@@ -1,6 +1,6 @@
 // Espaço Elisa Speck — service worker network-first
 // Busca a página nova online; só usa a cópia guardada quando estiver offline.
-const CACHE = "espaco-elisa-speck-v1";
+const CACHE = "espaco-elisa-speck-v2";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

@@ -57,6 +57,15 @@
   header.top p::first-letter{text-transform:uppercase}
   main{padding-top:12px;padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .icon-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--dim)}
+  .contact-actions{display:inline-flex;flex:0 0 auto;align-items:center;gap:8px}
+  .contact-actions .phone-text{font-size:14px;color:var(--dim)}
+  .contact-actions.on-hero .phone-text{color:rgba(255,255,255,.85)}
+  .contact-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;border-radius:999px;text-decoration:none}
+  .contact-btn.whatsapp{background:#1da851;color:#fff}
+  .contact-btn.call{background:var(--accent-soft);color:var(--accent)}
+  .contact-actions.on-hero .contact-btn.call{background:#fff;color:#2e4a3a}
+  .contact-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+  .contact-row .phone-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--dim)}
   .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px}
   .section-head:first-child{margin-top:0}
   .section-head h2{margin:0;font-size:26px;font-weight:600}
@@ -190,7 +199,7 @@
 (function(){
 "use strict";
 var LS_KEY = "espaco-elisa-speck-v1";
-var VERSION_SEAL = "Versão 29/12 — Espaço Elisa Speck instalável";
+var VERSION_SEAL = "Versão 29/12 — ícones WhatsApp e ligar";
 
 var STATUS_LABEL = {agendado:"Agendado",confirmado:"Confirmado",realizado:"Realizado",faltou:"Faltou",cancelado:"Cancelado"};
 var STATUS_STYLE = {
@@ -269,6 +278,48 @@ function paymentMonth(payment){
   return (pkg?pkg.purchasedAt:todayStr()).slice(0,7);
 }
 function byId(list,id){return list.find(function(x){return x.id===id;});}
+// Normaliza telefone brasileiro para o formato internacional (55 + DDD + número).
+// Aceita celular e fixo, com ou sem +55, e número salvo começando com 0
+// (0 + DDD, ou 0 + código da operadora + DDD). Sem DDD, retorna null:
+// nesse caso não há como montar wa.me/tel: e só o texto do número aparece.
+function normalizePhoneBR(raw){
+  var digits=String(raw||"").replace(/\D/g,"");
+  if(digits.indexOf("00")===0) digits=digits.slice(2);
+  if(digits.charAt(0)==="0") digits=digits.length>=13?digits.slice(3):digits.slice(1);
+  if(digits.indexOf("55")===0&&(digits.length===12||digits.length===13)) digits=digits.slice(2);
+  if(digits.length!==10&&digits.length!==11) return null;
+  if(digits.charAt(0)==="0") return null;
+  return "55"+digits;
+}
+function whatsappLink(phone,message){
+  var intl=normalizePhoneBR(phone);
+  if(!intl) return null;
+  return message?"https://wa.me/"+intl+"?text="+encodeURIComponent(message):"https://wa.me/"+intl;
+}
+function telLink(phone){
+  var intl=normalizePhoneBR(phone);
+  return intl?"tel:+"+intl:null;
+}
+function greetingMessage(client){
+  return "Olá, "+firstName(client.name)+"! Aqui é a "+data.settings.ownerName+", do "+data.settings.clinicName+". Tudo bem?";
+}
+function reminderMessage(client,appt){
+  var today=todayStr();
+  var when=appt.date===today?"hoje":(appt.date===addDays(today,1)?"amanhã":"no dia "+fmtDateShort(appt.date));
+  return "Olá, "+firstName(client.name)+"! Aqui é a "+data.settings.ownerName+", do "+data.settings.clinicName+". "+
+    "Passando para confirmar seu horário de "+appt.serviceName.toLowerCase()+" "+when+" às "+appt.startTime+". "+
+    "Qualquer imprevisto, me avisa por aqui. Até lá!";
+}
+function birthdayMessage(client){
+  return "Olá, "+firstName(client.name)+"! Aqui é a "+data.settings.ownerName+", do "+data.settings.clinicName+". "+
+    "Passando para te desejar um feliz aniversário, com muita saúde e bem-estar! "+
+    "Quando quiser, te espero para uma sessão relaxante. Um abraço!";
+}
+function winBackMessage(client){
+  return "Olá, "+firstName(client.name)+"! Aqui é a "+data.settings.ownerName+", do "+data.settings.clinicName+". "+
+    "Faz um tempinho que não nos vemos e lembrei de você. Que tal agendar uma sessão para relaxar? "+
+    "Me chama por aqui que a gente combina um horário.";
+}
 
 // ---------- icons ----------
 var ICONS = {
@@ -287,11 +338,38 @@ var ICONS = {
   chevR:'<path d="m9.5 5.5 6 6.5-6 6.5"/>',
   trash:'<path d="M4.5 6.5h15M9.5 6V4h5v2M6.5 6.5l1 13.5h9l1-13.5"/>',
   alert:'<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/>',
-  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>'
 };
 function icon(name,size){
   size=size||20;
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||"")+'</svg>';
+}
+function whatsappIcon(size){
+  size=size||22;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/>'+
+    '<path fill="currentColor" stroke="none" transform="translate(6.4 6.4) scale(0.47)" d="'+
+    'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+}
+// Botões de WhatsApp (com mensagem pronta) e de ligar para a cliente.
+// Links comuns, sem popup/nova aba: abrem na janela principal. O número
+// continua visível como texto ao lado, caso a abertura não funcione.
+function contactHtml(client,message,opts){
+  opts=opts||{};
+  var wa=whatsappLink(client.phone,message);
+  var tel=telLink(client.phone);
+  if(!wa&&!tel){
+    return opts.showPhone&&client.phone
+      ? '<span class="contact-actions'+(opts.onHero?" on-hero":"")+'"><span class="phone-text">'+esc(client.phone)+'</span></span>'
+      : "";
+  }
+  var html='<span class="contact-actions'+(opts.onHero?" on-hero":"")+'">';
+  if(opts.showPhone&&client.phone) html+='<span class="phone-text">'+esc(client.phone)+'</span>';
+  if(wa) html+='<a class="contact-btn whatsapp" href="'+esc(wa)+'" target="_top" aria-label="Chamar '+esc(client.name)+' no WhatsApp" title="WhatsApp de '+esc(client.name)+'">'+whatsappIcon(22)+'</a>';
+  if(tel) html+='<a class="contact-btn call" href="'+esc(tel)+'" aria-label="Ligar para '+esc(client.name)+'" title="Ligar para '+esc(client.name)+'">'+icon("phone",20)+'</a>';
+  html+='</span>';
+  return html;
 }
 
 // ---------- state ----------
@@ -547,6 +625,10 @@ function apptCard(appt){
     (pkg?" · pacote (restam "+remaining(pkg)+")":(appt.priceCents>0?" · "+fmtMoney(appt.priceCents):""))+'</p>';
   if(appt.notes) html+='<p class="muted" style="margin:4px 0 0">'+esc(appt.notes)+'</p>';
   html+='</div>'+statusBadge(appt.status)+'</div></button>';
+  if(client&&(appt.status==="agendado"||appt.status==="confirmado")&&client.phone){
+    html+='<div class="contact-row"><span class="phone-text">'+esc(client.phone)+'</span>'+
+      contactHtml(client,reminderMessage(client,appt))+'</div>';
+  }
   if(appt.status==="agendado"||appt.status==="confirmado"){
     html+='<div class="chips mt3">';
     if(appt.status==="agendado")
@@ -678,7 +760,11 @@ function inicioView(){
     html+='<p class="big display">'+esc(nextAppt.startTime)+'</p>';
     html+='<p class="who">'+esc(nextClient?nextClient.name:"Cliente")+'</p>';
     html+='<p class="sub">'+esc(nextAppt.serviceName)+' · '+nextAppt.durationMin+' min · '+STATUS_LABEL[nextAppt.status]+'</p>';
-    html+='<button type="button" class="white-btn" data-act="edit-appt" data-id="'+nextAppt.id+'">Abrir agendamento</button>';
+    html+='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px">'+
+      '<button type="button" class="white-btn" style="margin-top:0" data-act="edit-appt" data-id="'+nextAppt.id+'">Abrir agendamento</button>'+
+      (nextClient&&nextClient.phone
+        ? contactHtml(nextClient,reminderMessage(nextClient,nextAppt),{showPhone:true,onHero:true})
+        : "")+'</div>';
   }else{
     html+='<p class="big2 display">Nenhum horário marcado</p>';
     html+='<p class="sub" style="margin-top:4px">Que tal agendar a próxima sessão?</p>';
@@ -709,17 +795,21 @@ function inicioView(){
   if(birthdays.length){
     html+=sectionTitle("Aniversários próximos");
     html+='<div class="stack">'+birthdays.map(function(x){
-      return '<article class="card"><p class="semibold" style="margin:0">'+esc(x.client.name)+'</p>'+
+      return '<article class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">'+
+        '<div class="grow"><p class="semibold truncate" style="margin:0">'+esc(x.client.name)+'</p>'+
         '<p class="muted" style="margin:0">'+(x.date===today?"É hoje!":fmtWeekday(x.date)+", "+fmtDateShort(x.date))+
-        (x.client.phone?" · "+esc(x.client.phone):"")+'</p></article>';
+        (x.client.phone?" · "+esc(x.client.phone):"")+'</p></div>'+
+        contactHtml(x.client,birthdayMessage(x.client))+'</article>';
     }).join("")+'</div>';
   }
   if(away.length){
     html+=sectionTitle("Hora de chamar de volta");
     html+='<div class="stack">'+away.map(function(x){
-      return '<article class="card"><p class="semibold" style="margin:0">'+esc(x.client.name)+'</p>'+
+      return '<article class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">'+
+        '<div class="grow"><p class="semibold truncate" style="margin:0">'+esc(x.client.name)+'</p>'+
         '<p class="muted" style="margin:0">Última sessão em '+(x.last?fmtDateShort(x.last):"—")+
-        (x.client.phone?" · "+esc(x.client.phone):"")+'</p></article>';
+        (x.client.phone?" · "+esc(x.client.phone):"")+'</p></div>'+
+        contactHtml(x.client,winBackMessage(x.client))+'</article>';
     }).join("")+'</div>';
   }
   return html;
@@ -762,7 +852,7 @@ function clientesView(){
     var html='<button type="button" class="back-link" data-act="clients-back">'+icon("chevL",16)+' Todas as clientes</button>';
     html+='<div class="card" style="border-radius:32px;padding:20px"><div class="row"><div class="grow">';
     html+='<h2 class="display" style="margin:0;font-size:32px;font-weight:600;line-height:1.15">'+esc(selected.name)+'</h2>';
-    if(selected.phone) html+='<p style="margin:4px 0 0;color:var(--dim)">'+esc(selected.phone)+'</p>';
+    if(selected.phone) html+='<p style="margin:8px 0 0">'+contactHtml(selected,greetingMessage(selected),{showPhone:true})+'</p>';
     if(selected.birthday) html+='<p class="muted" style="margin:0">Aniversário: '+fmtDateShort(selected.birthday)+'</p>';
     html+='</div><span class="avatar display" style="width:56px;height:56px;font-size:26px" aria-hidden="true">'+
       esc(firstName(selected.name).charAt(0).toUpperCase())+'</span></div>';
@@ -822,9 +912,9 @@ function clientesView(){
         '<button type="button" class="card-btn" style="display:flex;align-items:center;gap:12px;min-width:0" data-act="open-client" data-id="'+client.id+'" aria-label="Abrir ficha de '+esc(client.name)+'">'+
         '<span class="avatar display" style="width:48px;height:48px;font-size:22px" aria-hidden="true">'+esc(firstName(client.name).charAt(0).toUpperCase())+'</span>'+
         '<span class="grow"><span class="truncate semibold" style="display:block">'+esc(client.name)+'</span>'+
-        '<span class="truncate muted" style="display:block">'+esc(parts.join(" · ")||"Sem informações ainda")+'</span>'+
+        '<span class="muted" style="display:block">'+esc(parts.join(" · ")||"Sem informações ainda")+'</span>'+
         (clientOutstanding>0?'<span class="truncate" style="display:block;font-size:14px;font-weight:700;color:var(--danger)">Falta pagar '+fmtMoney(clientOutstanding)+'</span>':"")+
-        '</span></button></article>';
+        '</span></button>'+contactHtml(client,greetingMessage(client))+'</article>';
     }).join("")+'</div>';
   }
   return html;
