@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#3f5d4c" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Espaço Elisa" />
+<meta name="author" content="Jeison Vargas" />
+<!-- PWA instalável: manifesto e ícones PNG externos (mesma pasta no
+     GitHub Pages). Ícone: flor de lótus dourada e creme sobre verde. -->
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<title>Espaço Elisa Speck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:#faf6f0; --surface:#ffffff; --surface-alt:#f3ecdf;
+    --text:#2c2a26; --dim:#7a7264; --border:#e7ded2;
+    --accent:#3f5d4c; --accent-soft:#e3ece4; --on-accent:#ffffff;
+    --gold:#c19a5b; --alert:#c96f4a; --alert-soft:#f9e8df;
+    --danger:#c62828; --danger-soft:#fdecea;
+    --hero-1:#2e4a3a; --hero-2:#3f5d4c; --hero-3:#5a7d63;
+    --shadow:0 10px 26px rgba(46,74,58,.14);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#171d19; --surface:#212a24; --surface-alt:#2a352d;
+      --text:#f0ece2; --dim:#a89f8d; --border:#39463c;
+      --accent:#7fb894; --accent-soft:#2c3d31; --on-accent:#12241a;
+      --gold:#d3af74; --alert:#e0956f; --alert-soft:#40302a;
+      --danger:#ff8a80; --danger-soft:#4a2323;
+      --shadow:0 10px 26px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .display{font-family:"Cormorant Garamond","Iowan Old Style",Georgia,serif}
+  .wrap{max-width:768px;margin:0 auto;padding:0 16px}
+  @media(min-width:640px){.wrap{padding:0 24px}}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:20px;padding-bottom:8px}
+  header.top h1{margin:0;font-size:32px;font-weight:600;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header.top p{margin:2px 0 0;font-size:14px;color:var(--dim)}
+  header.top p::first-letter{text-transform:uppercase}
+  main{padding-top:12px;padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .icon-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--dim)}
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px}
+  .section-head:first-child{margin-top:0}
+  .section-head h2{margin:0;font-size:26px;font-weight:600}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .card{border:1px solid var(--border);border-radius:24px;background:var(--surface);padding:16px}
+  .card.danger{border-color:var(--danger)}
+  .card.dimmed{opacity:.6}
+  .card-btn{display:block;width:100%;text-align:left;background:none;border:0;padding:0;min-height:0}
+  .row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .grow{min-width:0;flex:1}
+  .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .muted{color:var(--dim);font-size:14px}
+  .small{font-size:14px}
+  .semibold{font-weight:600}
+  .badge{display:inline-flex;flex:0 0 auto;align-items:center;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+  .chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;padding:9px 14px;min-height:40px;font-size:14px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  .chip.accent{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .chip.soft{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+  .chip.danger-solid{background:var(--danger);color:#fff;border-color:var(--danger)}
+  .chip.gold-soft{background:#f2e7d3;color:#8a6a33;border-color:transparent}
+  .chip.plain-dim{color:var(--dim)}
+  .chip.alert-text{color:var(--alert)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .mt3{margin-top:12px}.mt2{margin-top:8px}
+  .primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:13px 20px;min-height:48px;font-size:16px;font-weight:600;width:100%}
+  .ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:11px 16px;min-height:44px;font-size:14px;font-weight:500}
+  .ghost.wfull{width:100%}
+  .delete-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;padding:10px;min-height:40px;font-size:14px;font-weight:500;color:var(--alert);width:100%}
+  .hero{overflow:hidden;border-radius:32px;padding:24px;color:#fff;box-shadow:var(--shadow);
+    background:linear-gradient(140deg,var(--hero-1) 0%,var(--hero-2) 55%,var(--hero-3) 100%)}
+  .hero .kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+  .hero .big{margin:8px 0 0;font-size:52px;font-weight:600;line-height:1}
+  .hero .big2{margin:8px 0 0;font-size:32px;font-weight:600;line-height:1.15}
+  .hero .who{margin:8px 0 0;font-size:20px;font-weight:600}
+  .hero .sub{margin:2px 0 0;color:rgba(255,255,255,.82)}
+  .hero .white-btn{margin-top:20px;border:0;border-radius:999px;background:#fff;color:#2e4a3a;padding:11px 16px;min-height:44px;font-size:14px;font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .stats.no-mt{margin:0 0 16px}
+  .stat{border:1px solid var(--border);border-radius:24px;background:var(--surface);padding:14px;text-align:center}
+  .stat.danger{border-color:var(--danger)}
+  .stat .v{margin:0;font-size:17px;font-weight:600;line-height:1.2;white-space:nowrap}
+  @media(min-width:640px){.stat .v{font-size:26px}}
+  .stat .l{margin:4px 0 0;font-size:12px;line-height:1.3;color:var(--dim)}
+  .stat.danger .v,.stat.danger .l{color:var(--danger)}
+  .empty{display:flex;flex-direction:column;align-items:center;gap:8px;border:1px dashed var(--border);border-radius:24px;background:var(--surface);padding:40px 24px;text-align:center}
+  .empty .ico{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .empty .t{margin:0;font-size:22px;font-weight:600}
+  .empty .x{margin:0;max-width:320px;font-size:14px;color:var(--dim)}
+  .empty .primary{width:auto;margin-top:8px}
+  .dashed-note{border:1px dashed var(--border);border-radius:24px;background:var(--surface);padding:20px 16px;text-align:center;font-size:14px;color:var(--dim);margin:0}
+  .alert-box{display:flex;align-items:center;gap:8px;border-radius:16px;padding:12px 16px;font-size:16px;font-weight:700;background:var(--danger-soft);color:var(--danger);margin:12px 0 0}
+  .alert-box .sub{display:block;font-size:13px;font-weight:600}
+  .alert-chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;background:var(--alert-soft);color:var(--alert)}
+  .bar{height:10px;border-radius:999px;background:var(--surface-alt);overflow:hidden;margin-top:12px}
+  .bar>i{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .3s}
+  .bar>i.low{background:var(--alert)}
+  .avatar{display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;flex:0 0 auto}
+  .search-wrap{position:relative;margin-bottom:16px}
+  .search-wrap .sico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--dim);display:flex}
+  .input{width:100%;min-width:0;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:11px 14px;min-height:46px;font-size:16px;color:var(--text);outline:none}
+  .input:focus{border-color:var(--accent)}
+  .input.with-icon{padding-left:44px}
+  .input:disabled{opacity:.55}
+  textarea.input{min-height:0;resize:vertical}
+  .field-label{display:block;font-size:14px;font-weight:500;color:var(--dim);margin-bottom:6px}
+  .segmented{display:flex;border:1px solid var(--border);border-radius:999px;background:var(--surface);padding:4px}
+  .segmented button{border:0;background:transparent;border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;font-weight:600;color:var(--dim)}
+  .segmented button.on{background:var(--accent);color:var(--on-accent)}
+  .agenda-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .agenda-nav{display:flex;align-items:center;gap:6px}
+  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .day-head h3{margin:0;font-size:16px;font-weight:600}
+  .day-head h3::first-letter{text-transform:uppercase}
+  .link-btn{background:none;border:0;color:var(--accent);font-size:14px;font-weight:600;padding:8px 4px;min-height:40px}
+  .back-link{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--accent);font-size:14px;font-weight:600;padding:8px 0;min-height:40px;margin-bottom:8px}
+  .notes-box{margin:12px 0 0;border-radius:16px;background:var(--surface-alt);padding:12px 16px;font-size:14px}
+  .month-card{margin-bottom:16px}
+  .month-row{display:flex;align-items:center;gap:8px}
+  .month-row .input{flex:1;min-width:0}
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:1px solid var(--border);
+    background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(8px);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  nav.bottom .grid{display:grid;grid-template-columns:repeat(6,1fr);max-width:768px;margin:0 auto}
+  nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;
+    padding:10px 4px 8px;min-height:56px;font-size:12px;font-weight:500;color:var(--dim)}
+  nav.bottom button.on{color:var(--accent)}
+  nav.bottom .dot{width:4px;height:4px;border-radius:999px;background:transparent}
+  nav.bottom button.on .dot{background:var(--gold)}
+  .version-seal{margin:36px 0 0;text-align:center;font-size:12px;color:var(--dim)}
+  .toast{position:fixed;left:16px;right:16px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;
+    max-width:448px;margin:0 auto;border-radius:16px;padding:12px 16px;text-align:center;font-size:14px;font-weight:500;color:#fff;background:#2e4a3a;box-shadow:var(--shadow)}
+  .overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+  @media(min-width:640px){.overlay{align-items:center;padding:16px}}
+  .sheet{max-height:92dvh;width:100%;max-width:512px;overflow-y:auto;border-radius:24px 24px 0 0;background:var(--bg);
+    padding:20px;padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media(min-width:640px){.sheet{border-radius:24px}}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .sheet-head h2{margin:0;font-size:27px;font-weight:600}
+  .sheet .close{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 auto;border:0;border-radius:999px;background:var(--surface-alt);color:var(--text)}
+  form.sheet-form{display:flex;flex-direction:column;gap:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.8fr);gap:12px}
+  .grid2>*,.grid3>*{min-width:0}
+  .form-error{margin:0;font-size:14px;font-weight:500;color:var(--alert)}
+  .form-hint{margin:0;font-size:14px;color:var(--dim)}
+  .warn-box{display:flex;align-items:flex-start;gap:8px;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:500;background:var(--alert-soft);color:var(--alert);margin:0}
+  .danger-note{border-radius:12px;padding:12px 14px;font-size:14px;font-weight:500;background:var(--danger-soft);color:var(--danger);margin:0}
+  .check-row{display:flex;align-items:center;gap:12px;font-size:16px;min-height:40px}
+  .check-row input{width:20px;height:20px;accent-color:#3f5d4c}
+  .toggle2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .toggle2 button{border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:13px 16px;min-height:48px;font-size:16px;font-weight:600}
+  .toggle2 button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .confirm-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:20px}
+  .confirm-box{width:100%;max-width:384px;border-radius:24px;background:var(--surface);padding:24px}
+  .confirm-box h2{margin:0;font-size:27px;font-weight:600}
+  .confirm-box p{margin:8px 0 0;font-size:16px;color:var(--dim)}
+  .confirm-actions{display:flex;gap:8px;margin-top:20px}
+  .confirm-actions .ghost{flex:1}
+  .confirm-actions .danger-btn{flex:1;border:0;border-radius:999px;padding:11px 16px;min-height:44px;font-size:14px;font-weight:600;color:#fff;background:var(--alert)}
+  .backup-box{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:10px}
+  .backup-box h3{margin:0;font-size:17px;font-weight:600}
+  .backup-box p{margin:0;font-size:14px;color:var(--dim)}
+  .backup-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .backup-actions .ghost{flex:1}
+  @media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+var LS_KEY = "espaco-elisa-speck-v1";
+var VERSION_SEAL = "Versão 29/12 — Espaço Elisa Speck instalável";
+
+var STATUS_LABEL = {agendado:"Agendado",confirmado:"Confirmado",realizado:"Realizado",faltou:"Faltou",cancelado:"Cancelado"};
+var STATUS_STYLE = {
+  agendado:{bg:"#e6ebf2",fg:"#41597a"},
+  confirmado:{bg:"var(--accent-soft)",fg:"var(--accent)"},
+  realizado:{bg:"#f2e7d3",fg:"#8a6a33"},
+  faltou:{bg:"var(--alert-soft)",fg:"var(--alert)"},
+  cancelado:{bg:"var(--surface-alt)",fg:"var(--dim)"}
+};
+var METHOD_LABEL = {pix:"Pix",cartao:"Cartão",dinheiro:"Dinheiro",transferencia:"Transferência",outro:"Outro"};
+var METHODS = ["pix","cartao","dinheiro","transferencia","outro"];
+var EXAMPLE_SERVICES = [
+  {name:"Massagem Relaxante",durationMin:60,priceCents:12000,description:"Exemplo editável — ajuste duração e valor."},
+  {name:"Massagem Terapêutica",durationMin:60,priceCents:14000,description:"Exemplo editável — ajuste duração e valor."},
+  {name:"Drenagem Linfática",durationMin:60,priceCents:13000,description:"Exemplo editável — ajuste duração e valor."},
+  {name:"Massagem Modeladora",durationMin:50,priceCents:13000,description:"Exemplo editável — ajuste duração e valor."},
+  {name:"Reflexologia Podal",durationMin:40,priceCents:9000,description:"Exemplo editável — ajuste duração e valor."},
+  {name:"Massagem com Pedras Quentes",durationMin:75,priceCents:18000,description:"Exemplo editável — ajuste duração e valor."}
+];
+var NAME_SUGGESTIONS = ["Espaço Elisa Speck","Elisa Bem-Estar","Essência Elisa — Massoterapia","Toque de Elisa","Elisa Massoterapia & Bem-Estar","Serena — Massagem & Bem-Estar"];
+
+// ---------- helpers ----------
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmtMoney(cents){return (cents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
+function moneyInput(cents){return cents===0?"":(cents/100).toFixed(2).replace(".",",");}
+function parseMoney(text){
+  var clean = String(text||"").replace(/[R$\s]/g,"");
+  if(!clean) return 0;
+  var normalized = clean.indexOf(",")>=0 ? clean.replace(/\./g,"").replace(",",".") : clean;
+  var value = Number(normalized);
+  if(!isFinite(value) || value<0) return null;
+  return Math.round(value*100);
+}
+function toDateStr(d){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function todayStr(){return toDateStr(new Date());}
+function parseDateStr(s){return new Date(s+"T12:00:00");}
+function addDays(s,n){var d=parseDateStr(s);d.setDate(d.getDate()+n);return toDateStr(d);}
+function fmtDateShort(s){return parseDateStr(s).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});}
+function fmtDateLong(s){return parseDateStr(s).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});}
+function fmtWeekday(s){return parseDateStr(s).toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","");}
+function mondayOf(s){var d=parseDateStr(s);var dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);return toDateStr(d);}
+function endTime(start,durationMin){
+  var parts=start.split(":");var total=(Number(parts[0])||0)*60+(Number(parts[1])||0)+durationMin;
+  return String(Math.floor(total/60)%24).padStart(2,"0")+":"+String(total%60).padStart(2,"0");
+}
+function firstName(name){return String(name||"").split(" ")[0]||name;}
+function remaining(pkg){return pkg.totalSessions-pkg.usedSessions;}
+function pkgAlerts(pkg){
+  var alerts=[];var left=remaining(pkg);var today=todayStr();
+  if(left>0&&left<=2) alerts.push(left===1?"Última sessão":"Restam "+left+" sessões");
+  if(pkg.validUntil&&left>0){
+    if(pkg.validUntil<today) alerts.push("Vencido");
+    else if(pkg.validUntil<=addDays(today,7)) alerts.push("Vence "+fmtDateShort(pkg.validUntil));
+  }
+  return alerts;
+}
+function packagePaidCents(pkg){
+  return data.payments.filter(function(p){return p.packageId===pkg.id&&p.status==="pago";})
+    .reduce(function(sum,p){return sum+p.amountCents;},0);
+}
+function packageOutstandingCents(pkg){return Math.max(0,pkg.priceCents-packagePaidCents(pkg));}
+function shiftMonth(month,delta){
+  var parts=month.split("-");var d=new Date(Number(parts[0]),Number(parts[1])-1+delta,1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
+function fmtMonthLabel(month){
+  var label=parseDateStr(month+"-01").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  return label.charAt(0).toUpperCase()+label.slice(1);
+}
+function paymentMonth(payment){
+  if(payment.status==="pago") return (payment.paidAt||todayStr()).slice(0,7);
+  if(payment.dueDate) return payment.dueDate.slice(0,7);
+  var pkg=payment.packageId?data.packages.find(function(p){return p.id===payment.packageId;}):null;
+  return (pkg?pkg.purchasedAt:todayStr()).slice(0,7);
+}
+function byId(list,id){return list.find(function(x){return x.id===id;});}
+
+// ---------- icons ----------
+var ICONS = {
+  home:'<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/>',
+  calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c1.5.7 2.4 2.2 2.7 4.6"/>',
+  package:'<path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.8" cy="14.8" r="1.1" fill="currentColor" stroke="none"/>',
+  leaf:'<path d="M5 19C5 10 11 4.5 20 4c.5 9-5 15-14 15"/><path d="M5 19c2-6 6-10 11-12"/>',
+  settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  chevL:'<path d="m14.5 5.5-6 6.5 6 6.5"/>',
+  chevR:'<path d="m9.5 5.5 6 6.5-6 6.5"/>',
+  trash:'<path d="M4.5 6.5h15M9.5 6V4h5v2M6.5 6.5l1 13.5h9l1-13.5"/>',
+  alert:'<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+};
+function icon(name,size){
+  size=size||20;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||"")+'</svg>';
+}
+
+// ---------- state ----------
+function freshState(){
+  var services = EXAMPLE_SERVICES.map(function(s,i){
+    return {id:i+1,name:s.name,durationMin:s.durationMin,priceCents:s.priceCents,description:s.description,active:true};
+  });
+  return {
+    settings:{clinicName:"Espaço Elisa Speck",ownerName:"Elisa"},
+    clients:[],services:services,appointments:[],packages:[],payments:[],
+    nextId:{client:1,service:services.length+1,appointment:1,package:1,payment:1}
+  };
+}
+function normalizeState(raw){
+  if(!raw||typeof raw!=="object") return null;
+  var st = freshState();
+  if(raw.settings&&typeof raw.settings==="object"){
+    st.settings.clinicName = String(raw.settings.clinicName||st.settings.clinicName);
+    st.settings.ownerName = String(raw.settings.ownerName||st.settings.ownerName);
+  }
+  ["clients","services","appointments","packages","payments"].forEach(function(k){
+    if(Array.isArray(raw[k])) st[k]=raw[k].filter(function(x){return x&&typeof x==="object"&&typeof x.id==="number";});
+  });
+  st.nextId = {client:1,service:1,appointment:1,package:1,payment:1};
+  var map={client:"clients",service:"services",appointment:"appointments",package:"packages",payment:"payments"};
+  Object.keys(map).forEach(function(k){
+    var max = st[map[k]].reduce(function(m,x){return Math.max(m,x.id);},0);
+    var saved = raw.nextId&&typeof raw.nextId[k]==="number"?raw.nextId[k]:0;
+    st.nextId[k]=Math.max(max+1,saved,1);
+  });
+  return st;
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var parsed=normalizeState(JSON.parse(raw)); if(parsed) return parsed; }
+  }catch(e){}
+  return freshState();
+}
+var data = loadState();
+function save(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(data)); }catch(e){} }
+save();
+
+var ui = {
+  tab:"inicio", sheet:null, toast:"", confirm:null,
+  selectedClientId:null, search:"",
+  agendaMode:"dia", agendaDate:todayStr(),
+  pkgFilter:"ativos", payFilter:"todos",
+  payMonth:todayStr().slice(0,7), payAllMonths:false
+};
+var toastTimer = null;
+function notify(msg){
+  ui.toast=msg; render();
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ if(ui.toast===msg){ui.toast="";render();} },3600);
+}
+function askConfirm(title,message,actionLabel,onConfirm){
+  ui.confirm={title:title,message:message,actionLabel:actionLabel,onConfirm:onConfirm}; render();
+}
+// ---------- sorted views of data ----------
+function clientsSorted(){return data.clients.slice().sort(function(a,b){return a.name.localeCompare(b.name,"pt-BR");});}
+function servicesSorted(){return data.services.slice().sort(function(a,b){return a.id-b.id;});}
+function apptsSorted(){return data.appointments.slice().sort(function(a,b){
+  return a.date===b.date ? a.startTime.localeCompare(b.startTime) : a.date.localeCompare(b.date);});}
+function packagesSorted(){return data.packages.slice().sort(function(a,b){return b.id-a.id;});}
+function paymentsSorted(){return data.payments.slice().sort(function(a,b){return b.id-a.id;});}
+
+// ---------- domain operations (mesmas regras da versão aprovada) ----------
+function adjustPackageUsed(pkg,delta){
+  pkg.usedSessions=Math.max(0,Math.min(pkg.totalSessions,pkg.usedSessions+delta));
+}
+function saveClientOp(f,id){
+  var values={name:f.name.trim(),phone:f.phone.trim(),birthday:f.birthday||null,notes:f.notes.trim()};
+  if(id){ Object.assign(byId(data.clients,id),values); }
+  else{ values.id=data.nextId.client++; data.clients.push(values); }
+  save();
+}
+function deleteClientOp(id){
+  var hasAppt=data.appointments.some(function(a){return a.clientId===id;});
+  var hasPkg=data.packages.some(function(p){return p.clientId===id;});
+  if(hasAppt||hasPkg) return "Esta cliente tem agendamentos ou pacotes. Exclua esses registros antes de excluir a cliente.";
+  data.payments.forEach(function(p){ if(p.clientId===id) p.clientId=null; });
+  data.clients=data.clients.filter(function(c){return c.id!==id;});
+  save(); return null;
+}
+function saveServiceOp(f,id){
+  var values={name:f.name.trim(),durationMin:Math.round(Number(f.duration)),priceCents:parseMoney(f.price),
+    description:f.description.trim(),active:!!f.active};
+  if(id){ Object.assign(byId(data.services,id),values); }
+  else{ values.id=data.nextId.service++; data.services.push(values); }
+  save();
+}
+function deleteServiceOp(id){
+  data.appointments.forEach(function(a){ if(a.serviceId===id) a.serviceId=null; });
+  data.packages.forEach(function(p){ if(p.serviceId===id) p.serviceId=null; });
+  data.services=data.services.filter(function(s){return s.id!==id;});
+  save();
+}
+function saveAppointmentOp(f,id){
+  var clientId=Number(f.clientId), service=byId(data.services,Number(f.serviceId));
+  var packageId=Number(f.packageId)||null;
+  var willDeduct=f.status==="realizado"&&packageId!==null;
+  var old=id?byId(data.appointments,id):null;
+  if(packageId!==null){
+    var pkg=byId(data.packages,packageId);
+    if(!pkg) return "Pacote não encontrado.";
+    if(pkg.clientId!==clientId) return "Este pacote pertence a outra cliente.";
+    if(willDeduct){
+      var returnedHere=(old&&old.packageDeducted&&old.packageId===packageId)?1:0;
+      if(pkg.usedSessions-returnedHere>=pkg.totalSessions) return "Este pacote não tem sessões restantes.";
+    }
+  }
+  if(old&&old.packageDeducted&&old.packageId!==null){
+    var oldPkg=byId(data.packages,old.packageId);
+    if(oldPkg) adjustPackageUsed(oldPkg,-1);
+  }
+  var values={clientId:clientId,serviceId:service.id,serviceName:service.name,packageId:packageId,
+    date:f.date,startTime:f.time,durationMin:Math.max(5,Math.round(Number(f.duration)||60)),
+    status:f.status,priceCents:packageId!==null?0:parseMoney(f.price),
+    packageDeducted:willDeduct,notes:f.notes.trim()};
+  if(id){ Object.assign(old,values); }
+  else{ values.id=data.nextId.appointment++; data.appointments.push(values); }
+  if(willDeduct) adjustPackageUsed(byId(data.packages,packageId),1);
+  save(); return null;
+}
+function setAppointmentStatusOp(id,status){
+  var appt=byId(data.appointments,id);
+  if(!appt) return "Agendamento não encontrado.";
+  var willDeduct=status==="realizado"&&appt.packageId!==null;
+  var already=!!appt.packageDeducted;
+  var pkg=appt.packageId!==null?byId(data.packages,appt.packageId):null;
+  if(willDeduct&&!already){
+    if(!pkg) return "Pacote não encontrado.";
+    if(pkg.usedSessions>=pkg.totalSessions) return "Este pacote não tem sessões restantes.";
+  }
+  if(already&&!willDeduct&&pkg) adjustPackageUsed(pkg,-1);
+  appt.status=status; appt.packageDeducted=willDeduct;
+  if(willDeduct&&!already&&pkg) adjustPackageUsed(pkg,1);
+  save(); return null;
+}
+function deleteAppointmentOp(id){
+  var appt=byId(data.appointments,id);
+  if(appt&&appt.packageDeducted&&appt.packageId!==null){
+    var pkg=byId(data.packages,appt.packageId);
+    if(pkg) adjustPackageUsed(pkg,-1);
+  }
+  data.payments.forEach(function(p){ if(p.appointmentId===id) p.appointmentId=null; });
+  data.appointments=data.appointments.filter(function(a){return a.id!==id;});
+  save();
+}
+function savePackageOp(f,id){
+  var clientId=Number(f.clientId), service=byId(data.services,Number(f.serviceId));
+  var total=Math.round(Number(f.total)), used=Math.round(Number(f.used)||0);
+  var priceCents=parseMoney(f.price);
+  var values={clientId:clientId,serviceId:service.id,serviceName:service.name,
+    totalSessions:total,usedSessions:used,priceCents:priceCents,paymentMethod:f.method,
+    purchasedAt:f.purchasedAt,validUntil:f.validUntil||null,notes:f.notes.trim()};
+  if(id){ Object.assign(byId(data.packages,id),values); save(); return null; }
+  values.id=data.nextId.package++;
+  data.packages.push(values);
+  var client=byId(data.clients,clientId);
+  var paidCents=parseMoney(f.paid===""?f.price:f.paid);
+  var paid=Math.min(paidCents,priceCents), rest=priceCents-paid;
+  var descBase="Pacote "+total+"x "+service.name+" — "+(client?client.name:"");
+  if(paid>0) data.payments.push({id:data.nextId.payment++,clientId:clientId,packageId:values.id,appointmentId:null,
+    description:descBase,amountCents:paid,method:f.method,status:"pago",paidAt:f.purchasedAt,dueDate:null});
+  if(rest>0) data.payments.push({id:data.nextId.payment++,clientId:clientId,packageId:values.id,appointmentId:null,
+    description:descBase+" (restante)",amountCents:rest,method:f.method,status:"pendente",paidAt:null,dueDate:values.validUntil});
+  save(); return null;
+}
+function adjustPackageOp(id,delta){
+  var pkg=byId(data.packages,id);
+  if(!pkg) return "Pacote não encontrado.";
+  if(delta===1&&pkg.usedSessions>=pkg.totalSessions) return "Este pacote não tem sessões restantes.";
+  if(delta===-1&&pkg.usedSessions<=0) return "Nenhuma sessão foi usada neste pacote ainda.";
+  adjustPackageUsed(pkg,delta); save(); return null;
+}
+function deletePackageOp(id){
+  data.appointments.forEach(function(a){ if(a.packageId===id){a.packageId=null;a.packageDeducted=false;} });
+  data.payments=data.payments.filter(function(p){return p.packageId!==id;});
+  data.packages=data.packages.filter(function(p){return p.id!==id;});
+  save();
+}
+function savePaymentOp(f,id,preset){
+  var amountCents=parseMoney(f.amount);
+  var values={clientId:Number(f.clientId)||null,
+    packageId:(id?byId(data.payments,id).packageId:(preset&&preset.packageId)||null),
+    appointmentId:(id?byId(data.payments,id).appointmentId:(preset&&preset.appointmentId)||null),
+    description:f.description.trim(),amountCents:amountCents,method:f.method,status:f.status,
+    paidAt:f.status==="pago"?f.date:null,dueDate:f.status==="pendente"?f.date:null};
+  if(id){
+    var old=byId(data.payments,id);
+    var oldCopy={status:old.status,amountCents:old.amountCents,description:old.description,dueDate:old.dueDate};
+    Object.assign(old,values);
+    if(oldCopy.status==="pendente"&&f.status==="pago"&&values.packageId!==null&&amountCents<oldCopy.amountCents){
+      data.payments.push({id:data.nextId.payment++,clientId:values.clientId,packageId:values.packageId,appointmentId:null,
+        description:oldCopy.description,amountCents:oldCopy.amountCents-amountCents,method:f.method,
+        status:"pendente",paidAt:null,dueDate:oldCopy.dueDate});
+    }
+  }else{
+    values.id=data.nextId.payment++;
+    data.payments.push(values);
+    if(f.status==="pago"&&values.packageId!==null){
+      var settle=amountCents;
+      var pending=data.payments.filter(function(p){return p.packageId===values.packageId&&p.status==="pendente";})
+        .sort(function(a,b){return a.id-b.id;});
+      pending.forEach(function(p){
+        if(settle<=0) return;
+        if(p.amountCents<=settle){ settle-=p.amountCents; p._remove=true; }
+        else{ p.amountCents-=settle; settle=0; }
+      });
+      data.payments=data.payments.filter(function(p){return !p._remove;});
+    }
+  }
+  save(); return null;
+}
+function markPaymentPaidOp(id){
+  var p=byId(data.payments,id);
+  if(!p) return;
+  p.status="pago"; p.paidAt=todayStr(); p.dueDate=null;
+  if(METHODS.indexOf(p.method)<0) p.method="pix";
+  save();
+}
+function deletePaymentOp(id){
+  data.payments=data.payments.filter(function(p){return p.id!==id;});
+  save();
+}
+
+// ---------- shared bits ----------
+function statusBadge(status){
+  var s=STATUS_STYLE[status];
+  return '<span class="badge" style="background:'+s.bg+';color:'+s.fg+'">'+STATUS_LABEL[status]+'</span>';
+}
+function sectionTitle(title,actionHtml){
+  return '<div class="section-head"><h2 class="display">'+esc(title)+'</h2>'+(actionHtml||"")+'</div>';
+}
+function emptyState(iconName,title,text,actionHtml){
+  return '<div class="empty"><span class="ico">'+icon(iconName,26)+'</span>'+
+    '<p class="t display">'+esc(title)+'</p><p class="x">'+esc(text)+'</p>'+(actionHtml||"")+'</div>';
+}
+function apptCard(appt){
+  var client=byId(data.clients,appt.clientId);
+  var pkg=appt.packageId?byId(data.packages,appt.packageId):null;
+  var hasPayment=data.payments.some(function(p){return p.appointmentId===appt.id;});
+  var dimmed=appt.status==="cancelado"||appt.status==="faltou";
+  var html='<article class="card'+(dimmed?" dimmed":"")+'">';
+  html+='<button type="button" class="card-btn" data-act="edit-appt" data-id="'+appt.id+'" aria-label="Editar agendamento de '+esc(client?client.name:"cliente")+' às '+esc(appt.startTime)+'">';
+  html+='<div class="row"><div class="grow">';
+  html+='<p style="margin:0"><span class="display" style="font-size:21px;font-weight:600">'+esc(appt.startTime)+'</span>'+
+    '<span class="muted"> – '+endTime(appt.startTime,appt.durationMin)+'</span></p>';
+  html+='<p class="truncate" style="margin:2px 0 0;font-weight:500">'+esc(client?client.name:"Cliente removida")+'</p>';
+  html+='<p class="muted" style="margin:0">'+esc(appt.serviceName)+
+    (pkg?" · pacote (restam "+remaining(pkg)+")":(appt.priceCents>0?" · "+fmtMoney(appt.priceCents):""))+'</p>';
+  if(appt.notes) html+='<p class="muted" style="margin:4px 0 0">'+esc(appt.notes)+'</p>';
+  html+='</div>'+statusBadge(appt.status)+'</div></button>';
+  if(appt.status==="agendado"||appt.status==="confirmado"){
+    html+='<div class="chips mt3">';
+    if(appt.status==="agendado")
+      html+='<button type="button" class="chip soft" data-act="appt-status" data-id="'+appt.id+'" data-status="confirmado">'+icon("check",15)+' Confirmar</button>';
+    html+='<button type="button" class="chip accent" data-act="appt-status" data-id="'+appt.id+'" data-status="realizado">Realizado</button>';
+    if(appt.status==="confirmado")
+      html+='<button type="button" class="chip alert-text" data-act="appt-status" data-id="'+appt.id+'" data-status="faltou">Faltou</button>';
+    html+='</div>';
+  }
+  if(appt.status==="realizado"&&!appt.packageId&&appt.priceCents>0&&!hasPayment){
+    html+='<div class="mt3"><button type="button" class="chip gold-soft" data-act="pay-appt" data-id="'+appt.id+'">'+
+      icon("wallet",15)+' Registrar recebimento de '+fmtMoney(appt.priceCents)+'</button></div>';
+  }
+  html+='</article>';
+  return html;
+}
+function pkgCard(pkg){
+  var client=byId(data.clients,pkg.clientId);
+  var left=remaining(pkg);
+  var paidCents=packagePaidCents(pkg);
+  var outstanding=packageOutstandingCents(pkg);
+  var alerts=pkgAlerts(pkg);
+  var pct=pkg.totalSessions>0?Math.round(pkg.usedSessions/pkg.totalSessions*100):0;
+  var html='<article class="card'+(outstanding>0?" danger":"")+'"'+(outstanding>0?' style="border-width:2px"':"")+'>';
+  html+='<button type="button" class="card-btn" data-act="edit-pkg" data-id="'+pkg.id+'" aria-label="Editar pacote de '+esc(client?client.name:"cliente")+'">';
+  html+='<div class="row"><div class="grow">';
+  html+='<p class="truncate semibold" style="margin:0">'+esc(client?client.name:"Cliente removida")+'</p>';
+  html+='<p class="muted" style="margin:0">Pacote '+pkg.totalSessions+'x '+esc(pkg.serviceName)+' · '+fmtMoney(pkg.priceCents)+'</p>';
+  html+='<p class="muted" style="margin:0">Comprado em '+fmtDateShort(pkg.purchasedAt)+
+    (pkg.validUntil?" · válido até "+fmtDateShort(pkg.validUntil):"")+'</p>';
+  html+='</div><div style="flex:0 0 auto;text-align:right">';
+  html+='<p class="display" style="margin:0;font-size:32px;font-weight:600;line-height:1">'+left+'</p>';
+  html+='<p style="margin:2px 0 0;font-size:12px;color:var(--dim)">'+(left===1?"sessão restante":"sessões restantes")+'</p>';
+  html+='</div></div>';
+  html+='<div class="bar" role="progressbar" aria-valuenow="'+pkg.usedSessions+'" aria-valuemin="0" aria-valuemax="'+pkg.totalSessions+'" aria-label="'+pkg.usedSessions+' de '+pkg.totalSessions+' sessões usadas">'+
+    '<i class="'+(left<=2&&left>0?"low":"")+'" style="width:'+pct+'%"></i></div>';
+  html+='<p class="muted" style="margin:6px 0 0">'+pkg.usedSessions+' de '+pkg.totalSessions+' sessões usadas</p>';
+  html+='</button>';
+  if(outstanding>0){
+    html+='<p class="alert-box" role="alert">'+icon("alert",19)+'<span>Falta pagar '+fmtMoney(outstanding)+
+      '<span class="sub">Pago '+fmtMoney(paidCents)+' de '+fmtMoney(pkg.priceCents)+' — não esquecer de cobrar o restante.</span></span></p>';
+  }
+  if(alerts.length){
+    html+='<div class="chips mt2">'+alerts.map(function(a){
+      return '<span class="alert-chip">'+icon("alert",13)+' '+esc(a)+'</span>';}).join("")+'</div>';
+  }
+  html+='<div class="chips mt3">';
+  if(left>0){
+    html+='<button type="button" class="chip accent" data-act="schedule-pkg" data-id="'+pkg.id+'">'+icon("calendar",15)+' Agendar sessão</button>';
+    html+='<button type="button" class="chip soft" data-act="pkg-adjust" data-id="'+pkg.id+'" data-delta="1">Baixar 1 sessão</button>';
+  }
+  if(pkg.usedSessions>0)
+    html+='<button type="button" class="chip plain-dim" data-act="pkg-adjust" data-id="'+pkg.id+'" data-delta="-1">Devolver 1</button>';
+  if(outstanding>0)
+    html+='<button type="button" class="chip danger-solid" data-act="pay-pkg" data-id="'+pkg.id+'" aria-label="Registrar pagamento de '+esc(client?client.name:"cliente")+', falta '+fmtMoney(outstanding)+'">'+icon("wallet",15)+' Registrar pagamento</button>';
+  html+='</div></article>';
+  return html;
+}
+function paymentRow(payment){
+  var client=payment.clientId?byId(data.clients,payment.clientId):null;
+  var date=payment.paidAt||payment.dueDate;
+  var overdue=payment.status==="pendente"&&payment.dueDate&&payment.dueDate<todayStr();
+  var html='<article class="card">';
+  html+='<button type="button" class="card-btn" data-act="edit-payment" data-id="'+payment.id+'" aria-label="Editar lançamento '+esc(payment.description)+'">';
+  html+='<div class="row"><div class="grow">';
+  html+='<p class="truncate" style="margin:0;font-weight:500">'+esc(payment.description)+'</p>';
+  html+='<p class="muted" style="margin:0">'+(date?fmtDateShort(date)+" · ":"")+
+    esc(METHOD_LABEL[payment.method]||payment.method)+(client?" · "+esc(client.name):"")+
+    (payment.packageId?" · pacote":(payment.appointmentId?" · sessão":""))+'</p>';
+  html+='</div><div style="flex:0 0 auto;text-align:right">';
+  html+='<p class="display" style="margin:0;font-size:25px;font-weight:600;line-height:1;color:'+(payment.status==="pago"?"var(--accent)":"var(--danger)")+'">'+fmtMoney(payment.amountCents)+'</p>';
+  html+='<p style="margin:4px 0 0;font-size:12px;font-weight:600;color:'+(payment.status==="pago"?"var(--dim)":"var(--danger)")+'">'+
+    (payment.status==="pago"?"Recebido":(overdue?"Atrasado":"A receber"))+'</p>';
+  html+='</div></div></button>';
+  if(payment.status==="pendente"){
+    html+='<div class="mt3"><button type="button" class="chip accent" data-act="mark-paid" data-id="'+payment.id+'">'+icon("check",15)+' Recebi hoje</button></div>';
+  }
+  html+='</article>';
+  return html;
+}
+function statsHtml(items,extraClass){
+  return '<div class="stats '+(extraClass||"")+'">'+items.map(function(s){
+    return '<div class="stat'+(s.danger?" danger":"")+'"><p class="v display">'+esc(s.value)+'</p><p class="l">'+esc(s.label)+'</p></div>';
+  }).join("")+'</div>';
+}
+// ---------- views ----------
+function inicioView(){
+  var today=todayStr();
+  var now=new Date();
+  var nowTime=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  var monthPrefix=today.slice(0,7);
+  var weekStart=mondayOf(today), weekEnd=addDays(weekStart,6);
+  var appts=apptsSorted();
+  var todayAppts=appts.filter(function(a){return a.date===today;});
+  var weekSessions=appts.filter(function(a){
+    return a.date>=weekStart&&a.date<=weekEnd&&a.status!=="cancelado"&&a.status!=="faltou";}).length;
+  var monthRevenue=data.payments.filter(function(p){return p.status==="pago"&&(p.paidAt||"").indexOf(monthPrefix)===0;})
+    .reduce(function(s,p){return s+p.amountCents;},0);
+  var pendingTotal=data.payments.filter(function(p){return p.status==="pendente";})
+    .reduce(function(s,p){return s+p.amountCents;},0);
+  var nextAppt=appts.find(function(a){
+    return (a.status==="agendado"||a.status==="confirmado")&&
+      (a.date>today||(a.date===today&&endTime(a.startTime,a.durationMin)>nowTime));});
+  var endingPackages=packagesSorted().filter(function(p){return pkgAlerts(p).length>0;})
+    .sort(function(a,b){return remaining(a)-remaining(b);});
+  var unpaidPackages=packagesSorted().filter(function(p){return packageOutstandingCents(p)>0;})
+    .sort(function(a,b){return packageOutstandingCents(b)-packageOutstandingCents(a);});
+  var unpaidTotal=unpaidPackages.reduce(function(s,p){return s+packageOutstandingCents(p);},0);
+  var birthdays=clientsSorted().filter(function(c){return c.birthday;}).map(function(c){
+      var thisYear=today.slice(0,4)+c.birthday.slice(4);
+      var next=thisYear>=today?thisYear:(Number(today.slice(0,4))+1)+c.birthday.slice(4);
+      return {client:c,date:next};
+    }).filter(function(x){return x.date<=addDays(today,14);})
+    .sort(function(a,b){return a.date.localeCompare(b.date);});
+  var away=clientsSorted().map(function(c){
+      var done=appts.filter(function(a){return a.clientId===c.id&&a.status==="realizado";});
+      var last=done.length?done[done.length-1].date:null;
+      var hasFuture=appts.some(function(a){
+        return a.clientId===c.id&&a.date>=today&&(a.status==="agendado"||a.status==="confirmado");});
+      return {client:c,last:last,hasFuture:hasFuture};
+    }).filter(function(x){return x.last&&!x.hasFuture&&x.last<addDays(today,-45);}).slice(0,5);
+
+  var html='<div class="hero">';
+  html+='<p class="kicker">'+(nextAppt
+    ?(nextAppt.date===today?"Próximo atendimento de hoje":"Próximo atendimento · "+fmtWeekday(nextAppt.date)+" "+fmtDateShort(nextAppt.date))
+    :"Agenda livre por enquanto")+'</p>';
+  if(nextAppt){
+    var nextClient=byId(data.clients,nextAppt.clientId);
+    html+='<p class="big display">'+esc(nextAppt.startTime)+'</p>';
+    html+='<p class="who">'+esc(nextClient?nextClient.name:"Cliente")+'</p>';
+    html+='<p class="sub">'+esc(nextAppt.serviceName)+' · '+nextAppt.durationMin+' min · '+STATUS_LABEL[nextAppt.status]+'</p>';
+    html+='<button type="button" class="white-btn" data-act="edit-appt" data-id="'+nextAppt.id+'">Abrir agendamento</button>';
+  }else{
+    html+='<p class="big2 display">Nenhum horário marcado</p>';
+    html+='<p class="sub" style="margin-top:4px">Que tal agendar a próxima sessão?</p>';
+    html+='<button type="button" class="white-btn" data-act="new-appt">+ Novo agendamento</button>';
+  }
+  html+='</div>';
+  html+=statsHtml([
+    {label:"Sessões na semana",value:String(weekSessions)},
+    {label:"Faturamento do mês",value:fmtMoney(monthRevenue)},
+    {label:"A receber",value:fmtMoney(pendingTotal),danger:pendingTotal>0}
+  ]);
+  if(unpaidPackages.length){
+    html+=sectionTitle("Falta receber de pacotes",
+      '<span style="font-size:16px;font-weight:700;color:var(--danger)">'+fmtMoney(unpaidTotal)+'</span>');
+    html+='<div class="stack">'+unpaidPackages.slice(0,4).map(pkgCard).join("")+'</div>';
+    if(unpaidPackages.length>4)
+      html+='<button type="button" class="ghost wfull mt3" data-act="goto" data-tab="pacotes">Ver todos os '+unpaidPackages.length+' pacotes com saldo em aberto</button>';
+  }
+  html+=sectionTitle("Agenda de hoje",
+    '<button type="button" class="chip accent" data-act="new-appt" data-date="'+today+'">'+icon("plus",15)+' Agendar</button>');
+  html+=todayAppts.length
+    ? '<div class="stack">'+todayAppts.map(apptCard).join("")+'</div>'
+    : emptyState("calendar","Hoje está livre","Nenhum atendimento marcado para hoje. Aproveite para organizar a semana.");
+  if(endingPackages.length){
+    html+=sectionTitle("Pacotes acabando");
+    html+='<div class="stack">'+endingPackages.slice(0,4).map(pkgCard).join("")+'</div>';
+  }
+  if(birthdays.length){
+    html+=sectionTitle("Aniversários próximos");
+    html+='<div class="stack">'+birthdays.map(function(x){
+      return '<article class="card"><p class="semibold" style="margin:0">'+esc(x.client.name)+'</p>'+
+        '<p class="muted" style="margin:0">'+(x.date===today?"É hoje!":fmtWeekday(x.date)+", "+fmtDateShort(x.date))+
+        (x.client.phone?" · "+esc(x.client.phone):"")+'</p></article>';
+    }).join("")+'</div>';
+  }
+  if(away.length){
+    html+=sectionTitle("Hora de chamar de volta");
+    html+='<div class="stack">'+away.map(function(x){
+      return '<article class="card"><p class="semibold" style="margin:0">'+esc(x.client.name)+'</p>'+
+        '<p class="muted" style="margin:0">Última sessão em '+(x.last?fmtDateShort(x.last):"—")+
+        (x.client.phone?" · "+esc(x.client.phone):"")+'</p></article>';
+    }).join("")+'</div>';
+  }
+  return html;
+}
+
+function agendaView(){
+  var today=todayStr();
+  var days=ui.agendaMode==="dia"?[ui.agendaDate]:
+    [0,1,2,3,4,5,6].map(function(i){return addDays(mondayOf(ui.agendaDate),i);});
+  var html=sectionTitle("Agenda",
+    '<button type="button" class="chip accent" data-act="new-appt" data-date="'+ui.agendaDate+'">'+icon("plus",15)+' Novo</button>');
+  html+='<div class="agenda-bar"><div class="segmented" role="group" aria-label="Visão da agenda">';
+  [["dia","Dia"],["semana","Semana"]].forEach(function(m){
+    html+='<button type="button" aria-pressed="'+(ui.agendaMode===m[0])+'" class="'+(ui.agendaMode===m[0]?"on":"")+'" data-act="agenda-mode" data-mode="'+m[0]+'">'+m[1]+'</button>';
+  });
+  html+='</div><div class="agenda-nav">';
+  html+='<button type="button" class="icon-btn" aria-label="'+(ui.agendaMode==="dia"?"Dia anterior":"Semana anterior")+'" data-act="agenda-shift" data-days="'+(ui.agendaMode==="dia"?-1:-7)+'">'+icon("chevL",18)+'</button>';
+  html+='<button type="button" class="chip" data-act="agenda-today">Hoje</button>';
+  html+='<button type="button" class="icon-btn" aria-label="'+(ui.agendaMode==="dia"?"Próximo dia":"Próxima semana")+'" data-act="agenda-shift" data-days="'+(ui.agendaMode==="dia"?1:7)+'">'+icon("chevR",18)+'</button>';
+  html+='</div></div>';
+  var appts=apptsSorted();
+  days.forEach(function(day){
+    var dayAppts=appts.filter(function(a){return a.date===day;});
+    html+='<div style="margin-bottom:24px"><div class="day-head"><h3>'+(day===today?"Hoje · ":"")+esc(fmtDateLong(day))+'</h3>'+
+      '<button type="button" class="link-btn" aria-label="Agendar em '+fmtDateShort(day)+'" data-act="new-appt" data-date="'+day+'">+ Agendar</button></div>';
+    html+=dayAppts.length
+      ? '<div class="stack">'+dayAppts.map(apptCard).join("")+'</div>'
+      : '<p class="dashed-note">Nenhum atendimento neste dia.</p>';
+    html+='</div>';
+  });
+  return html;
+}
+
+function clientesView(){
+  var today=todayStr();
+  var selected=ui.selectedClientId!==null?byId(data.clients,ui.selectedClientId):null;
+  if(selected){
+    var outstanding=data.packages.filter(function(p){return p.clientId===selected.id;})
+      .reduce(function(s,p){return s+packageOutstandingCents(p);},0);
+    var html='<button type="button" class="back-link" data-act="clients-back">'+icon("chevL",16)+' Todas as clientes</button>';
+    html+='<div class="card" style="border-radius:32px;padding:20px"><div class="row"><div class="grow">';
+    html+='<h2 class="display" style="margin:0;font-size:32px;font-weight:600;line-height:1.15">'+esc(selected.name)+'</h2>';
+    if(selected.phone) html+='<p style="margin:4px 0 0;color:var(--dim)">'+esc(selected.phone)+'</p>';
+    if(selected.birthday) html+='<p class="muted" style="margin:0">Aniversário: '+fmtDateShort(selected.birthday)+'</p>';
+    html+='</div><span class="avatar display" style="width:56px;height:56px;font-size:26px" aria-hidden="true">'+
+      esc(firstName(selected.name).charAt(0).toUpperCase())+'</span></div>';
+    if(selected.notes) html+='<p class="notes-box">'+esc(selected.notes)+'</p>';
+    if(outstanding>0)
+      html+='<p class="alert-box" role="alert">'+icon("alert",19)+'<span>Falta pagar '+fmtMoney(outstanding)+' de pacote(s) — não esquecer de cobrar.</span></p>';
+    html+='<div class="chips" style="margin-top:16px">';
+    html+='<button type="button" class="chip accent" data-act="new-appt" data-client="'+selected.id+'">'+icon("calendar",15)+' Agendar</button>';
+    html+='<button type="button" class="chip soft" data-act="new-pkg" data-client="'+selected.id+'">'+icon("package",15)+' Vender pacote</button>';
+    html+='<button type="button" class="chip" data-act="edit-client" data-id="'+selected.id+'">Editar cadastro</button>';
+    html+='</div></div>';
+    var clientPkgs=packagesSorted().filter(function(p){return p.clientId===selected.id;});
+    html+=sectionTitle("Pacotes");
+    html+=clientPkgs.length?'<div class="stack">'+clientPkgs.map(pkgCard).join("")+'</div>'
+      :'<p class="dashed-note">Nenhum pacote ainda.</p>';
+    var clientAppts=apptsSorted().filter(function(a){return a.clientId===selected.id;});
+    html+=sectionTitle("Histórico de sessões");
+    html+=clientAppts.length?'<div class="stack">'+clientAppts.slice().reverse().map(function(appt){
+        return '<div><p class="muted" style="margin:0 0 6px;font-weight:500">'+esc(fmtDateLong(appt.date))+'</p>'+apptCard(appt)+'</div>';
+      }).join("")+'</div>'
+      :'<p class="dashed-note">Nenhuma sessão registrada ainda.</p>';
+    var clientPays=paymentsSorted().filter(function(p){return p.clientId===selected.id;});
+    html+=sectionTitle("Pagamentos");
+    html+=clientPays.length?'<div class="stack">'+clientPays.map(paymentRow).join("")+'</div>'
+      :'<p class="dashed-note">Nenhum pagamento registrado.</p>';
+    return html;
+  }
+  var html=sectionTitle("Clientes",
+    '<button type="button" class="chip accent" data-act="new-client">'+icon("plus",15)+' Nova</button>');
+  html+='<div class="search-wrap"><span class="sico">'+icon("search",18)+'</span>'+
+    '<input id="client-search" aria-label="Buscar cliente por nome ou telefone" class="input with-icon" value="'+esc(ui.search)+'" placeholder="Buscar por nome ou telefone..." /></div>';
+  var q=ui.search.trim().toLowerCase();
+  var filtered=clientsSorted().filter(function(c){
+    if(!q) return true;
+    return c.name.toLowerCase().indexOf(q)>=0 ||
+      (q.replace(/\D/g,"")&&c.phone.replace(/\D/g,"").indexOf(q.replace(/\D/g,""))>=0);
+  });
+  if(data.clients.length===0){
+    html+=emptyState("users","Nenhuma cliente ainda",
+      "Cadastre a primeira cliente para começar a agendar sessões e vender pacotes.",
+      '<button type="button" class="primary" data-act="new-client">'+icon("plus",18)+' Cadastrar cliente</button>');
+  }else if(filtered.length===0){
+    html+=emptyState("search","Nada encontrado",'Nenhuma cliente combina com "'+ui.search+'".');
+  }else{
+    var appts=apptsSorted();
+    html+='<div class="stack">'+filtered.map(function(client){
+      var leftTotal=data.packages.filter(function(p){return p.clientId===client.id&&remaining(p)>0;})
+        .reduce(function(s,p){return s+remaining(p);},0);
+      var next=appts.find(function(a){
+        return a.clientId===client.id&&a.date>=today&&(a.status==="agendado"||a.status==="confirmado");});
+      var clientOutstanding=data.packages.filter(function(p){return p.clientId===client.id;})
+        .reduce(function(s,p){return s+packageOutstandingCents(p);},0);
+      var parts=[client.phone||null,
+        leftTotal>0?leftTotal+" "+(leftTotal===1?"sessão em pacote":"sessões em pacotes"):null,
+        next?"próxima: "+fmtDateShort(next.date)+" às "+next.startTime:null].filter(Boolean);
+      return '<article class="card'+(clientOutstanding>0?" danger":"")+'" style="display:flex;align-items:center;gap:12px">'+
+        '<button type="button" class="card-btn" style="display:flex;align-items:center;gap:12px;min-width:0" data-act="open-client" data-id="'+client.id+'" aria-label="Abrir ficha de '+esc(client.name)+'">'+
+        '<span class="avatar display" style="width:48px;height:48px;font-size:22px" aria-hidden="true">'+esc(firstName(client.name).charAt(0).toUpperCase())+'</span>'+
+        '<span class="grow"><span class="truncate semibold" style="display:block">'+esc(client.name)+'</span>'+
+        '<span class="truncate muted" style="display:block">'+esc(parts.join(" · ")||"Sem informações ainda")+'</span>'+
+        (clientOutstanding>0?'<span class="truncate" style="display:block;font-size:14px;font-weight:700;color:var(--danger)">Falta pagar '+fmtMoney(clientOutstanding)+'</span>':"")+
+        '</span></button></article>';
+    }).join("")+'</div>';
+  }
+  return html;
+}
+
+function pacotesView(){
+  var html=sectionTitle("Pacotes de sessões",
+    '<button type="button" class="chip accent" data-act="new-pkg">'+icon("plus",15)+' Vender</button>');
+  html+='<div class="chips" style="margin-bottom:16px" role="group" aria-label="Filtrar pacotes">';
+  [["ativos","Ativos"],["acabando","Acabando"],["faltaPagar","Falta pagar"],["concluidos","Concluídos"],["todos","Todos"]]
+    .forEach(function(f){
+      html+='<button type="button" aria-pressed="'+(ui.pkgFilter===f[0])+'" class="chip'+(ui.pkgFilter===f[0]?" accent":"")+'" data-act="pkg-filter" data-filter="'+f[0]+'">'+f[1]+'</button>';
+    });
+  html+='</div>';
+  var filtered=packagesSorted().filter(function(p){
+    if(ui.pkgFilter==="ativos") return remaining(p)>0||packageOutstandingCents(p)>0;
+    if(ui.pkgFilter==="acabando") return pkgAlerts(p).length>0;
+    if(ui.pkgFilter==="faltaPagar") return packageOutstandingCents(p)>0;
+    if(ui.pkgFilter==="concluidos") return remaining(p)===0;
+    return true;
+  });
+  if(data.packages.length===0){
+    html+=emptyState("package","Nenhum pacote vendido ainda",
+      "Venda um pacote de sessões e acompanhe aqui quantas já foram usadas e quantas restam.",
+      '<button type="button" class="primary" data-act="new-pkg">'+icon("plus",18)+' Vender pacote</button>');
+  }else if(filtered.length===0){
+    html+=emptyState("package","Nada por aqui","Nenhum pacote neste filtro.");
+  }else{
+    html+='<div class="stack">'+filtered.map(pkgCard).join("")+'</div>';
+  }
+  return html;
+}
+
+function valoresView(){
+  var today=todayStr();
+  var monthPayments=ui.payAllMonths?paymentsSorted()
+    :paymentsSorted().filter(function(p){return paymentMonth(p)===ui.payMonth;});
+  var filtered=monthPayments.filter(function(p){return ui.payFilter==="todos"||p.status===ui.payFilter;});
+  var received=monthPayments.filter(function(p){return p.status==="pago";})
+    .reduce(function(s,p){return s+p.amountCents;},0);
+  var pending=monthPayments.filter(function(p){return p.status==="pendente";})
+    .reduce(function(s,p){return s+p.amountCents;},0);
+  var html=sectionTitle("Valores",
+    '<button type="button" class="chip accent" data-act="new-payment">'+icon("plus",15)+' Lançar</button>');
+  html+='<div class="card month-card"><span class="field-label">Filtrar por mês</span><div class="month-row">';
+  html+='<button type="button" class="icon-btn" aria-label="Mês anterior" data-act="pay-month-shift" data-delta="-1"'+(ui.payAllMonths?" disabled style=\"opacity:.4\"":"")+'>'+icon("chevL",18)+'</button>';
+  html+='<input id="pay-month" aria-label="Mês e ano dos valores" type="month" class="input" value="'+ui.payMonth+'"'+(ui.payAllMonths?" disabled":"")+' />';
+  html+='<button type="button" class="icon-btn" aria-label="Próximo mês" data-act="pay-month-shift" data-delta="1"'+(ui.payAllMonths?" disabled style=\"opacity:.4\"":"")+'>'+icon("chevR",18)+'</button>';
+  html+='</div><div class="chips mt3">';
+  var isCurrent=!ui.payAllMonths&&ui.payMonth===today.slice(0,7);
+  html+='<button type="button" aria-pressed="'+isCurrent+'" class="chip'+(isCurrent?" accent":"")+'" data-act="pay-month-current">Mês atual</button>';
+  html+='<button type="button" aria-pressed="'+ui.payAllMonths+'" class="chip'+(ui.payAllMonths?" accent":"")+'" data-act="pay-all-months">Todos os meses</button>';
+  html+='</div><p class="semibold" style="margin:12px 0 0">'+(ui.payAllMonths?"Todos os meses":fmtMonthLabel(ui.payMonth))+'</p></div>';
+  html+=statsHtml([
+    {label:ui.payAllMonths?"Recebido (total)":"Recebido no mês",value:fmtMoney(received)},
+    {label:ui.payAllMonths?"A receber (total)":"A receber no mês",value:fmtMoney(pending),danger:pending>0},
+    {label:ui.payAllMonths?"Lançamentos":"Lançamentos no mês",value:String(monthPayments.length)}
+  ],"no-mt");
+  html+='<div class="chips" style="margin-bottom:16px" role="group" aria-label="Filtrar lançamentos">';
+  [["todos","Todos"],["pago","Recebidos"],["pendente","A receber"]].forEach(function(f){
+    html+='<button type="button" aria-pressed="'+(ui.payFilter===f[0])+'" class="chip'+(ui.payFilter===f[0]?" accent":"")+'" data-act="pay-filter" data-filter="'+f[0]+'">'+f[1]+'</button>';
+  });
+  html+='</div>';
+  if(data.payments.length===0){
+    html+=emptyState("wallet","Nenhum lançamento ainda",
+      "Vendas de pacotes entram aqui automaticamente. Você também pode lançar valores avulsos.",
+      '<button type="button" class="primary" data-act="new-payment">'+icon("plus",18)+' Novo lançamento</button>');
+  }else if(filtered.length===0){
+    html+=emptyState("wallet","Nada por aqui",ui.payAllMonths
+      ?"Nenhum lançamento neste filtro."
+      :"Nenhum lançamento em "+fmtMonthLabel(ui.payMonth).toLowerCase()+" neste filtro. Troque o mês acima para ver outros valores.");
+  }else{
+    html+='<div class="stack">'+filtered.map(paymentRow).join("")+'</div>';
+  }
+  return html;
+}
+
+function servicosView(){
+  var html=sectionTitle("Serviços",
+    '<button type="button" class="chip accent" data-act="new-service">'+icon("plus",15)+' Novo</button>');
+  html+='<p class="muted" style="margin:0 0 16px">Tipos de massagem oferecidos, com duração e preço. Toque em um serviço para editar.</p>';
+  if(data.services.length===0){
+    html+=emptyState("leaf","Nenhum serviço cadastrado",
+      "Cadastre os tipos de massagem que você oferece, com duração e preço.",
+      '<button type="button" class="primary" data-act="new-service">'+icon("plus",18)+' Cadastrar serviço</button>');
+  }else{
+    html+='<div class="stack">'+servicesSorted().map(function(service){
+      return '<button type="button" class="card" style="text-align:left;'+(service.active?"":"opacity:.55")+'" data-act="edit-service" data-id="'+service.id+'" aria-label="Editar serviço '+esc(service.name)+'">'+
+        '<span class="row"><span class="grow">'+
+        '<span class="truncate semibold" style="display:block">'+esc(service.name)+'</span>'+
+        '<span class="muted" style="display:flex;align-items:center;gap:4px;margin-top:2px">'+icon("clock",14)+' '+service.durationMin+' min'+(service.active?"":" · inativo")+'</span>'+
+        (service.description?'<span class="muted" style="display:block;margin-top:4px">'+esc(service.description)+'</span>':"")+
+        '</span><span class="display" style="flex:0 0 auto;font-size:25px;font-weight:600;color:var(--accent)">'+fmtMoney(service.priceCents)+'</span>'+
+        '</span></button>';
+    }).join("")+'</div>';
+  }
+  return html;
+}
+
+var TABS=[
+  {id:"inicio",label:"Início",icon:"home"},
+  {id:"agenda",label:"Agenda",icon:"calendar"},
+  {id:"clientes",label:"Clientes",icon:"users"},
+  {id:"pacotes",label:"Pacotes",icon:"package"},
+  {id:"valores",label:"Valores",icon:"wallet"},
+  {id:"servicos",label:"Serviços",icon:"leaf"}
+];
+function render(){
+  var today=todayStr();
+  var hour=new Date().getHours();
+  var greeting=hour<12?"Bom dia":(hour<18?"Boa tarde":"Boa noite");
+  var view=ui.tab==="inicio"?inicioView()
+    :ui.tab==="agenda"?agendaView()
+    :ui.tab==="clientes"?clientesView()
+    :ui.tab==="pacotes"?pacotesView()
+    :ui.tab==="valores"?valoresView()
+    :servicosView();
+  var html='<header class="top wrap"><div class="grow" style="min-width:0">'+
+    '<h1 class="display">'+esc(data.settings.clinicName)+'</h1>'+
+    '<p>'+greeting+', '+esc(data.settings.ownerName)+' · '+esc(fmtDateLong(today))+'</p></div>'+
+    '<button type="button" class="icon-btn" aria-label="Configurações" data-act="open-settings">'+icon("settings",20)+'</button></header>';
+  html+='<main class="wrap">'+view+'<p class="version-seal">'+VERSION_SEAL+'</p></main>';
+  html+='<nav class="bottom" aria-label="Navegação principal"><div class="grid">'+TABS.map(function(t){
+    return '<button type="button" aria-pressed="'+(ui.tab===t.id)+'" class="'+(ui.tab===t.id?"on":"")+'" data-act="tab" data-tab="'+t.id+'">'+
+      icon(t.icon,22)+t.label+'<span class="dot"></span></button>';
+  }).join("")+'</div></nav>';
+  if(ui.toast) html+='<div class="toast" role="status">'+esc(ui.toast)+'</div>';
+  if(ui.sheet) html+=sheetHtml();
+  if(ui.confirm){
+    html+='<div class="confirm-overlay" role="alertdialog" aria-modal="true" aria-label="'+esc(ui.confirm.title)+'">'+
+      '<div class="confirm-box"><h2 class="display">'+esc(ui.confirm.title)+'</h2><p>'+esc(ui.confirm.message)+'</p>'+
+      '<div class="confirm-actions"><button type="button" class="ghost" data-act="confirm-cancel">Voltar</button>'+
+      '<button type="button" class="danger-btn" data-act="confirm-ok">'+esc(ui.confirm.actionLabel)+'</button></div></div></div>';
+  }
+  document.getElementById("app").innerHTML=html;
+  document.title=data.settings.clinicName;
+}
+// ---------- sheets / forms ----------
+function fieldHtml(label,inner){
+  return '<div><span class="field-label">'+esc(label)+'</span>'+inner+'</div>';
+}
+function inputHtml(f,key,attrs){
+  return '<input class="input" data-f="'+key+'" value="'+esc(f[key])+'" '+(attrs||"")+' />';
+}
+function selectHtml(f,key,options,attrs){
+  return '<select class="input" data-f="'+key+'" '+(attrs||"")+'>'+options.map(function(o){
+    return '<option value="'+esc(o.value)+'"'+(String(f[key])===String(o.value)?" selected":"")+'>'+esc(o.label)+'</option>';
+  }).join("")+'</select>';
+}
+function methodOptions(){return METHODS.map(function(m){return {value:m,label:METHOD_LABEL[m]};});}
+function clientOptions(){return clientsSorted().map(function(c){return {value:c.id,label:c.name};});}
+function activeServices(currentId){
+  return servicesSorted().filter(function(s){return s.active||s.id===currentId;});
+}
+function sheetWrap(title,inner){
+  return '<div class="overlay" data-act-overlay="1" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'+
+    '<div class="sheet"><div class="sheet-head"><h2 class="display">'+esc(title)+'</h2>'+
+    '<button type="button" class="close" aria-label="Fechar" data-act="sheet-close">'+icon("x",18)+'</button></div>'+
+    inner+'</div></div>';
+}
+function formErrorHtml(){return ui.sheet&&ui.sheet.error?'<p class="form-error" role="alert">'+esc(ui.sheet.error)+'</p>':"";}
+
+function clientFormHtml(){
+  var sh=ui.sheet,f=sh.f;
+  var html='<form class="sheet-form" data-form="client">';
+  html+=fieldHtml("Nome *",inputHtml(f,"name",'aria-label="Nome da cliente" placeholder="Nome completo"'+(sh.id?"":" autofocus")));
+  html+=fieldHtml("WhatsApp / telefone",inputHtml(f,"phone",'aria-label="WhatsApp ou telefone" placeholder="(51) 99999-9999" inputmode="tel"'));
+  html+=fieldHtml("Aniversário",inputHtml(f,"birthday",'aria-label="Data de aniversário" type="date"'));
+  html+=fieldHtml("Observações (saúde, preferências...)",
+    '<textarea class="input" data-f="notes" rows="3" aria-label="Observações" placeholder="Ex.: dor no ombro direito, prefere pressão leve, alergia a óleo de amêndoas...">'+esc(f.notes)+'</textarea>');
+  html+=formErrorHtml();
+  html+='<button type="submit" class="primary">'+(sh.id?"Salvar alterações":"Cadastrar cliente")+'</button>';
+  if(sh.id) html+='<button type="button" class="delete-link" data-act="delete-client">'+icon("trash",16)+' Excluir cliente</button>';
+  html+='</form>';
+  return sheetWrap(sh.id?"Editar cliente":"Nova cliente",html);
+}
+function serviceFormHtml(){
+  var sh=ui.sheet,f=sh.f;
+  var html='<form class="sheet-form" data-form="service">';
+  html+=fieldHtml("Nome do serviço *",inputHtml(f,"name",'aria-label="Nome do serviço" placeholder="Ex.: Massagem Relaxante"'+(sh.id?"":" autofocus")));
+  html+='<div class="grid2">';
+  html+=fieldHtml("Duração (min)",inputHtml(f,"duration",'aria-label="Duração em minutos" type="number" min="5" max="600" inputmode="numeric"'));
+  html+=fieldHtml("Preço (R$)",inputHtml(f,"price",'aria-label="Preço em reais" placeholder="120,00" inputmode="decimal"'));
+  html+='</div>';
+  html+=fieldHtml("Descrição",
+    '<textarea class="input" data-f="description" rows="2" aria-label="Descrição do serviço" placeholder="Detalhes do atendimento...">'+esc(f.description)+'</textarea>');
+  html+='<label class="check-row"><input type="checkbox" data-f-check="active"'+(f.active?" checked":"")+' /> Serviço ativo (aparece para agendar)</label>';
+  html+=formErrorHtml();
+  html+='<button type="submit" class="primary">'+(sh.id?"Salvar alterações":"Cadastrar serviço")+'</button>';
+  if(sh.id) html+='<button type="button" class="delete-link" data-act="delete-service">'+icon("trash",16)+' Excluir serviço</button>';
+  html+='</form>';
+  return sheetWrap(sh.id?"Editar serviço":"Novo serviço",html);
+}
+function appointmentFormHtml(){
+  var sh=ui.sheet,f=sh.f;
+  var title=sh.id?"Editar agendamento":"Novo agendamento";
+  if(data.clients.length===0){
+    return sheetWrap(title,'<div class="stack"><p style="margin:0">Antes de agendar, cadastre a primeira cliente.</p>'+
+      '<button type="button" class="primary" data-act="new-client">'+icon("plus",18)+' Cadastrar cliente</button></div>');
+  }
+  var services=activeServices(sh.id?byId(data.appointments,sh.id).serviceId:null);
+  var clientPackages=data.packages.filter(function(p){
+    return p.clientId===Number(f.clientId)&&(remaining(p)>0||(sh.id&&p.id===byId(data.appointments,sh.id).packageId));});
+  var durNum=Number(f.duration)||60;
+  var conflicts=data.appointments.filter(function(a){
+    return a.id!==sh.id&&a.date===f.date&&a.status!=="cancelado"&&a.status!=="faltou"&&
+      f.time<endTime(a.startTime,a.durationMin)&&a.startTime<endTime(f.time,durNum);});
+  var html='<form class="sheet-form" data-form="appointment">';
+  html+=fieldHtml("Cliente *",selectHtml(f,"clientId",clientOptions(),'aria-label="Cliente" data-rerender="1"'));
+  html+=fieldHtml("Serviço *",selectHtml(f,"serviceId",
+    services.length?services.map(function(s){return {value:s.id,label:s.name+" · "+s.durationMin+" min · "+fmtMoney(s.priceCents)};}):[{value:0,label:"Nenhum serviço ativo"}],
+    'aria-label="Serviço" data-rerender="1"'));
+  if(clientPackages.length){
+    html+=fieldHtml("Usar sessão de pacote?",selectHtml(f,"packageId",
+      [{value:0,label:"Não — sessão avulsa"}].concat(clientPackages.map(function(p){
+        return {value:p.id,label:"Pacote "+p.totalSessions+"x "+p.serviceName+" — restam "+remaining(p)};})),
+      'aria-label="Pacote vinculado" data-rerender="1"'));
+  }
+  html+='<div class="grid3">';
+  html+=fieldHtml("Data *",inputHtml(f,"date",'aria-label="Data" type="date" required data-rerender="1"'));
+  html+=fieldHtml("Hora *",inputHtml(f,"time",'aria-label="Horário" type="time" required data-rerender="1"'));
+  html+=fieldHtml("Minutos",inputHtml(f,"duration",'aria-label="Duração em minutos" type="number" min="5" max="600" inputmode="numeric" data-rerender="1"'));
+  html+='</div>';
+  if(conflicts.length){
+    html+='<p class="warn-box">'+icon("alert",18)+'<span>Atenção: já existe '+conflicts.map(function(c){
+      var cl=byId(data.clients,c.clientId);
+      return esc(cl?cl.name:"cliente")+" às "+esc(c.startTime);}).join(", ")+' nesse horário.</span></p>';
+  }
+  html+='<div class="grid2">';
+  html+=fieldHtml("Status",selectHtml(f,"status",
+    Object.keys(STATUS_LABEL).map(function(s){return {value:s,label:STATUS_LABEL[s]};}),
+    'aria-label="Status" data-rerender="1"'));
+  var usingPkg=Number(f.packageId)!==0;
+  html+=fieldHtml("Valor (R$)",'<input class="input" data-f="price" aria-label="Valor em reais" inputmode="decimal" value="'+
+    (usingPkg?"":esc(f.price))+'" placeholder="'+(usingPkg?"No pacote":"120,00")+'"'+(usingPkg?" disabled":"")+' />');
+  html+='</div>';
+  if(f.status==="realizado"&&usingPkg)
+    html+='<p class="form-hint">Ao salvar como realizado, uma sessão será baixada do pacote.</p>';
+  html+=fieldHtml("Observações",
+    '<textarea class="input" data-f="notes" rows="2" aria-label="Observações do agendamento" placeholder="Algo para lembrar nesse atendimento...">'+esc(f.notes)+'</textarea>');
+  html+=formErrorHtml();
+  html+='<button type="submit" class="primary">'+(sh.id?"Salvar alterações":"Agendar")+'</button>';
+  if(sh.id){
+    html+='<button type="button" class="ghost wfull" data-act="pay-appt" data-id="'+sh.id+'">'+icon("wallet",16)+' Registrar pagamento desta sessão</button>';
+    html+='<button type="button" class="delete-link" data-act="delete-appt">'+icon("trash",16)+' Excluir agendamento</button>';
+  }
+  html+='</form>';
+  return sheetWrap(title,html);
+}
+function packageFormHtml(){
+  var sh=ui.sheet,f=sh.f;
+  var title=sh.id?"Editar pacote":"Vender pacote";
+  if(data.clients.length===0){
+    return sheetWrap(title,'<div class="stack"><p style="margin:0">Antes de vender um pacote, cadastre a cliente.</p>'+
+      '<button type="button" class="primary" data-act="new-client">'+icon("plus",18)+' Cadastrar cliente</button></div>');
+  }
+  var services=activeServices(sh.id?byId(data.packages,sh.id).serviceId:null);
+  var html='<form class="sheet-form" data-form="package">';
+  html+=fieldHtml("Cliente *",selectHtml(f,"clientId",clientOptions(),'aria-label="Cliente"'));
+  html+=fieldHtml("Serviço *",selectHtml(f,"serviceId",
+    services.length?services.map(function(s){return {value:s.id,label:s.name+" · "+fmtMoney(s.priceCents)+"/sessão"};}):[{value:0,label:"Nenhum serviço ativo"}],
+    'aria-label="Serviço" data-rerender="1"'));
+  var totalChips='<div class="chips" style="margin-bottom:8px">'+[4,8,10,12].map(function(n){
+    return '<button type="button" class="chip'+(Number(f.total)===n?" accent":"")+'" aria-label="'+n+' sessões" data-act="pkg-total" data-n="'+n+'">'+n+' sessões</button>';
+  }).join("")+'</div>';
+  html+=fieldHtml("Número de sessões *",totalChips+
+    inputHtml(f,"total",'aria-label="Total de sessões" type="number" min="1" max="500" inputmode="numeric" data-rerender="1"'));
+  if(sh.id) html+=fieldHtml("Sessões já usadas",
+    inputHtml(f,"used",'aria-label="Sessões já usadas" type="number" min="0" max="500" inputmode="numeric"'));
+  html+='<div class="grid2">';
+  html+=fieldHtml("Valor total (R$)",inputHtml(f,"price",'aria-label="Valor total em reais" placeholder="1.000,00" inputmode="decimal" data-price="1"'));
+  html+=fieldHtml("Forma de pagamento",selectHtml(f,"method",methodOptions(),'aria-label="Forma de pagamento"'));
+  html+='</div>';
+  if(!sh.id){
+    var paidChips='<div class="chips" style="margin-bottom:8px">'+
+      '<button type="button" class="chip" data-act="pkg-paid" data-kind="total">Pago total</button>'+
+      '<button type="button" class="chip" data-act="pkg-paid" data-kind="zero">Nada ainda</button>'+
+      '<button type="button" class="chip" data-act="pkg-paid" data-kind="half">Metade</button></div>';
+    html+=fieldHtml("Valor já recebido (R$) — vazio = total",paidChips+
+      inputHtml(f,"paid",'aria-label="Valor já recebido em reais" placeholder="Igual ao total" inputmode="decimal"')+
+      '<p class="form-hint" style="margin-top:6px">O que faltar fica como pendência em Valores.</p>');
+  }
+  html+='<div class="grid2">';
+  html+=fieldHtml("Data da venda",inputHtml(f,"purchasedAt",'aria-label="Data da venda" type="date" required'));
+  html+=fieldHtml("Validade (opcional)",inputHtml(f,"validUntil",'aria-label="Data de validade" type="date"'));
+  html+='</div>';
+  html+='<div class="chips">'+[30,60,90].map(function(n){
+      return '<button type="button" class="chip" data-act="pkg-validity" data-days="'+n+'">Validade '+n+' dias</button>';
+    }).join("")+(f.validUntil?'<button type="button" class="chip plain-dim" data-act="pkg-validity" data-days="0">Sem validade</button>':"")+'</div>';
+  html+=fieldHtml("Observações",
+    '<textarea class="input" data-f="notes" rows="2" aria-label="Observações do pacote" placeholder="Combinados, parcelamento...">'+esc(f.notes)+'</textarea>');
+  if(sh.id) html+='<p class="form-hint">Editar o pacote não altera os lançamentos já feitos em Valores.</p>';
+  html+=formErrorHtml();
+  html+='<button type="submit" class="primary">'+(sh.id?"Salvar alterações":"Vender pacote")+'</button>';
+  if(sh.id) html+='<button type="button" class="delete-link" data-act="delete-pkg">'+icon("trash",16)+' Excluir pacote</button>';
+  html+='</form>';
+  return sheetWrap(title,html);
+}
+function paymentFormHtml(){
+  var sh=ui.sheet,f=sh.f;
+  var html='<form class="sheet-form" data-form="payment">';
+  html+=fieldHtml("Descrição *",inputHtml(f,"description",
+    'aria-label="Descrição do lançamento" placeholder="Ex.: Sessão avulsa, venda de óleo..."'+(!sh.id&&!f.description?" autofocus":"")));
+  html+='<div class="grid2">';
+  html+=fieldHtml("Valor (R$) *",inputHtml(f,"amount",'aria-label="Valor em reais" placeholder="120,00" inputmode="decimal"'));
+  html+=fieldHtml("Forma de pagamento",selectHtml(f,"method",methodOptions(),'aria-label="Forma de pagamento"'));
+  html+='</div>';
+  html+=fieldHtml("Cliente (opcional)",selectHtml(f,"clientId",
+    [{value:0,label:"Sem cliente (avulso)"}].concat(clientOptions()),'aria-label="Cliente do lançamento"'));
+  html+=fieldHtml("Situação",'<div class="toggle2" role="group" aria-label="Situação do lançamento">'+
+    [["pago","Já recebi"],["pendente","A receber"]].map(function(o){
+      return '<button type="button" aria-pressed="'+(f.status===o[0])+'" class="'+(f.status===o[0]?"on":"")+'" data-act="pay-status" data-status="'+o[0]+'">'+o[1]+'</button>';
+    }).join("")+'</div>');
+  html+=fieldHtml(f.status==="pago"?"Data do recebimento":"Data combinada / vencimento",
+    inputHtml(f,"date",'aria-label="Data do lançamento" type="date" required'));
+  if(sh.preset&&sh.preset.packageId&&!sh.id&&f.status==="pago")
+    html+='<p class="danger-note">Pagamento do pacote: pode registrar só uma parte agora — o que ainda faltar continua em vermelho no pacote, sem esquecimento.</p>';
+  html+=formErrorHtml();
+  html+='<button type="submit" class="primary">'+(sh.id?"Salvar alterações":"Registrar lançamento")+'</button>';
+  if(sh.id) html+='<button type="button" class="delete-link" data-act="delete-payment">'+icon("trash",16)+' Excluir lançamento</button>';
+  html+='</form>';
+  return sheetWrap(sh.id?"Editar lançamento":"Novo lançamento",html);
+}
+function settingsFormHtml(){
+  var f=ui.sheet.f;
+  var html='<form class="sheet-form" data-form="settings">';
+  html+=fieldHtml("Nome da clínica",inputHtml(f,"clinicName",'aria-label="Nome da clínica"'));
+  html+='<div><span class="field-label">Sugestões de nome</span><div class="chips">'+NAME_SUGGESTIONS.map(function(name){
+    return '<button type="button" class="chip'+(f.clinicName===name?" accent":"")+'" data-act="clinic-suggestion" data-name="'+esc(name)+'">'+esc(name)+'</button>';
+  }).join("")+'</div></div>';
+  html+=fieldHtml("Nome da profissional",inputHtml(f,"ownerName",'aria-label="Nome da profissional"'));
+  html+='<p class="form-hint">O nome da clínica pode ser trocado a qualquer momento — útil para testar o app com outras clínicas no futuro.</p>';
+  html+=formErrorHtml();
+  html+='<button type="submit" class="primary">Salvar configurações</button>';
+  html+='<div class="backup-box"><h3>Backup dos dados</h3>'+
+    '<p>Os dados ficam salvos neste aparelho. Exporte o backup de vez em quando e guarde o arquivo — se trocar de celular, é só importar aqui.</p>'+
+    '<div class="backup-actions">'+
+    '<button type="button" class="ghost" data-act="backup-export">Exportar backup</button>'+
+    '<button type="button" class="ghost" data-act="backup-import">Importar backup</button>'+
+    '</div><input type="file" id="backup-file" accept="application/json,.json" style="display:none" aria-label="Arquivo de backup" /></div>';
+  html+='<p class="version-seal" style="margin-top:4px">'+VERSION_SEAL+'</p>';
+  html+='</form>';
+  return sheetWrap("Configurações",html);
+}
+function sheetHtml(){
+  var kind=ui.sheet.kind;
+  if(kind==="client") return clientFormHtml();
+  if(kind==="service") return serviceFormHtml();
+  if(kind==="appointment") return appointmentFormHtml();
+  if(kind==="package") return packageFormHtml();
+  if(kind==="payment") return paymentFormHtml();
+  if(kind==="settings") return settingsFormHtml();
+  return "";
+}
+
+// ---------- open sheets ----------
+function openClientSheet(client){
+  ui.sheet={kind:"client",id:client?client.id:null,error:"",f:{
+    name:client?client.name:"",phone:client?client.phone:"",
+    birthday:client?(client.birthday||""):"",notes:client?client.notes:""}};
+  render();
+}
+function openServiceSheet(service){
+  ui.sheet={kind:"service",id:service?service.id:null,error:"",f:{
+    name:service?service.name:"",duration:String(service?service.durationMin:60),
+    price:moneyInput(service?service.priceCents:0),
+    description:service?service.description:"",active:service?service.active:true}};
+  render();
+}
+function openAppointmentSheet(appt,presetClientId,presetDate){
+  var services=activeServices(appt?appt.serviceId:null);
+  ui.sheet={kind:"appointment",id:appt?appt.id:null,error:"",f:{
+    clientId:appt?appt.clientId:(presetClientId||(clientsSorted()[0]?clientsSorted()[0].id:0)),
+    serviceId:appt?(appt.serviceId||(services[0]?services[0].id:0)):(services[0]?services[0].id:0),
+    packageId:appt?(appt.packageId||0):0,
+    date:appt?appt.date:(presetDate||todayStr()),
+    time:appt?appt.startTime:"09:00",
+    duration:String(appt?appt.durationMin:(services[0]?services[0].durationMin:60)),
+    status:appt?appt.status:"agendado",
+    price:moneyInput(appt?appt.priceCents:(services[0]?services[0].priceCents:0)),
+    notes:appt?appt.notes:""}};
+  render();
+}
+function openPackageSheet(pkg,presetClientId){
+  var services=activeServices(pkg?pkg.serviceId:null);
+  ui.sheet={kind:"package",id:pkg?pkg.id:null,error:"",priceTouched:!!pkg,f:{
+    clientId:pkg?pkg.clientId:(presetClientId||(clientsSorted()[0]?clientsSorted()[0].id:0)),
+    serviceId:pkg?(pkg.serviceId||(services[0]?services[0].id:0)):(services[0]?services[0].id:0),
+    total:String(pkg?pkg.totalSessions:10),
+    used:String(pkg?pkg.usedSessions:0),
+    price:moneyInput(pkg?pkg.priceCents:(services[0]?services[0].priceCents*10:0)),
+    paid:"",method:pkg?pkg.paymentMethod:"pix",
+    purchasedAt:pkg?pkg.purchasedAt:todayStr(),
+    validUntil:pkg?(pkg.validUntil||""):"",
+    notes:pkg?pkg.notes:""}};
+  render();
+}
+function openPaymentSheet(payment,preset){
+  preset=preset||{};
+  ui.sheet={kind:"payment",id:payment?payment.id:null,preset:preset,error:"",f:{
+    description:payment?payment.description:(preset.description||""),
+    amount:moneyInput(payment?payment.amountCents:(preset.amountCents||0)),
+    clientId:payment?(payment.clientId||0):(preset.clientId||0),
+    method:payment?payment.method:"pix",
+    status:payment?payment.status:"pago",
+    date:payment?(payment.paidAt||payment.dueDate||todayStr()):todayStr()}};
+  render();
+}
+function openSettingsSheet(){
+  ui.sheet={kind:"settings",error:"",f:{
+    clinicName:data.settings.clinicName,ownerName:data.settings.ownerName}};
+  render();
+}
+function closeSheet(){ui.sheet=null;render();}
+// ---------- backup ----------
+function exportBackup(){
+  var payload={app:"espaco-elisa-speck",exportedAt:new Date().toISOString(),data:data};
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;
+  a.download="backup-espaco-elisa-speck-"+todayStr()+".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  notify("Backup exportado. Guarde o arquivo num lugar seguro.");
+}
+function importBackupFile(file){
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var parsed=JSON.parse(String(reader.result||""));
+      var raw=parsed&&parsed.data?parsed.data:parsed;
+      var restored=normalizeState(raw);
+      if(!restored) throw new Error("invalid");
+      askConfirm("Importar backup?",
+        "Isso substitui todos os dados atuais do aparelho pelos dados do arquivo ("+
+        restored.clients.length+" clientes, "+restored.appointments.length+" agendamentos, "+
+        restored.packages.length+" pacotes). Não dá para desfazer.",
+        "Importar",function(){
+          data=restored; save();
+          ui.sheet=null; ui.selectedClientId=null; ui.tab="inicio";
+          notify("Backup importado. Dados restaurados neste aparelho.");
+        });
+    }catch(e){
+      notify("Não consegui ler esse arquivo. Confira se é um backup do Espaço Elisa Speck.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ---------- events ----------
+function suggestPackagePrice(){
+  var sh=ui.sheet;
+  if(!sh||sh.kind!=="package"||sh.priceTouched) return;
+  var svc=byId(data.services,Number(sh.f.serviceId));
+  if(svc) sh.f.price=moneyInput(svc.priceCents*(Number(sh.f.total)||0));
+}
+document.addEventListener("click",function(ev){
+  var overlay=ev.target.closest?ev.target.closest("[data-act-overlay]"):null;
+  var el=ev.target.closest?ev.target.closest("[data-act]"):null;
+  if(!el){
+    if(overlay&&ev.target===overlay) closeSheet();
+    return;
+  }
+  var act=el.getAttribute("data-act");
+  var id=Number(el.getAttribute("data-id"))||null;
+  if(act==="tab"){
+    ui.tab=el.getAttribute("data-tab");
+    if(ui.tab!=="clientes") ui.selectedClientId=null;
+    render(); window.scrollTo(0,0);
+  }
+  else if(act==="goto"){ ui.tab=el.getAttribute("data-tab"); render(); window.scrollTo(0,0); }
+  else if(act==="open-settings") openSettingsSheet();
+  else if(act==="sheet-close") closeSheet();
+  else if(act==="confirm-cancel"){ ui.confirm=null; render(); }
+  else if(act==="confirm-ok"){ var cb=ui.confirm&&ui.confirm.onConfirm; ui.confirm=null; if(cb) cb(); render(); }
+  else if(act==="new-client") openClientSheet(null);
+  else if(act==="edit-client") openClientSheet(byId(data.clients,id));
+  else if(act==="open-client"){ ui.selectedClientId=id; render(); window.scrollTo(0,0); }
+  else if(act==="clients-back"){ ui.selectedClientId=null; render(); }
+  else if(act==="delete-client"){
+    var client=byId(data.clients,ui.sheet.id);
+    askConfirm("Excluir cliente?","Excluir "+client.name+"? Isso não pode ser desfeito.","Excluir",function(){
+      var err=deleteClientOp(client.id);
+      if(err){ notify(err); return; }
+      ui.sheet=null; ui.selectedClientId=null; notify("Cliente excluída.");
+    });
+  }
+  else if(act==="new-service") openServiceSheet(null);
+  else if(act==="edit-service") openServiceSheet(byId(data.services,id));
+  else if(act==="delete-service"){
+    var service=byId(data.services,ui.sheet.id);
+    askConfirm("Excluir serviço?",'Excluir "'+service.name+'"? Agendamentos antigos mantêm o nome registrado.',"Excluir",function(){
+      deleteServiceOp(service.id); ui.sheet=null; notify("Serviço excluído.");
+    });
+  }
+  else if(act==="new-appt"){
+    openAppointmentSheet(null,Number(el.getAttribute("data-client"))||null,el.getAttribute("data-date")||null);
+  }
+  else if(act==="edit-appt") openAppointmentSheet(byId(data.appointments,id));
+  else if(act==="delete-appt"){
+    askConfirm("Excluir agendamento?","Excluir este agendamento? Se uma sessão tinha sido baixada do pacote, ela volta.","Excluir",function(){
+      deleteAppointmentOp(ui.sheet.id); ui.sheet=null; notify("Agendamento excluído.");
+    });
+  }
+  else if(act==="appt-status"){
+    var appt=byId(data.appointments,id);
+    var status=el.getAttribute("data-status");
+    var err2=setAppointmentStatusOp(id,status);
+    if(err2){ notify(err2); return; }
+    notify(status==="realizado"&&appt.packageId
+      ?"Sessão realizada — 1 sessão baixada do pacote."
+      :"Status atualizado para "+STATUS_LABEL[status].toLowerCase()+".");
+  }
+  else if(act==="pay-appt"){
+    var a2=byId(data.appointments,id);
+    var c2=byId(data.clients,a2.clientId);
+    openPaymentSheet(null,{clientId:a2.clientId,appointmentId:a2.id,
+      description:a2.serviceName+" — "+(c2?c2.name:""),amountCents:a2.priceCents});
+  }
+  else if(act==="new-pkg") openPackageSheet(null,Number(el.getAttribute("data-client"))||null);
+  else if(act==="edit-pkg") openPackageSheet(byId(data.packages,id));
+  else if(act==="delete-pkg"){
+    askConfirm("Excluir pacote?","Excluir este pacote e os lançamentos financeiros ligados a ele?","Excluir",function(){
+      deletePackageOp(ui.sheet.id); ui.sheet=null; notify("Pacote excluído.");
+    });
+  }
+  else if(act==="schedule-pkg"){
+    var pkg=byId(data.packages,id);
+    openAppointmentSheet(null,pkg.clientId,null);
+    ui.sheet.f.packageId=pkg.id;
+    if(pkg.serviceId) ui.sheet.f.serviceId=pkg.serviceId;
+    render();
+  }
+  else if(act==="pkg-adjust"){
+    var delta=Number(el.getAttribute("data-delta"));
+    var err3=adjustPackageOp(id,delta);
+    if(err3){ notify(err3); return; }
+    notify(delta===1?"Sessão baixada do pacote.":"Sessão devolvida ao pacote.");
+  }
+  else if(act==="pay-pkg"){
+    var p2=byId(data.packages,id);
+    var c3=byId(data.clients,p2.clientId);
+    openPaymentSheet(null,{clientId:p2.clientId,packageId:p2.id,
+      description:"Pacote "+p2.totalSessions+"x "+p2.serviceName+" — "+(c3?c3.name:"")+" (pagamento)",
+      amountCents:packageOutstandingCents(p2)});
+  }
+  else if(act==="pkg-total"){
+    ui.sheet.f.total=el.getAttribute("data-n"); suggestPackagePrice(); render();
+  }
+  else if(act==="pkg-paid"){
+    var kind=el.getAttribute("data-kind");
+    if(kind==="total") ui.sheet.f.paid=ui.sheet.f.price;
+    else if(kind==="zero") ui.sheet.f.paid="0";
+    else{ var cents=parseMoney(ui.sheet.f.price); if(cents!==null) ui.sheet.f.paid=moneyInput(Math.round(cents/2)); }
+    render();
+  }
+  else if(act==="pkg-validity"){
+    var days=Number(el.getAttribute("data-days"));
+    ui.sheet.f.validUntil=days?addDays(ui.sheet.f.purchasedAt||todayStr(),days):"";
+    render();
+  }
+  else if(act==="new-payment") openPaymentSheet(null,null);
+  else if(act==="edit-payment") openPaymentSheet(byId(data.payments,id),null);
+  else if(act==="delete-payment"){
+    var payment=byId(data.payments,ui.sheet.id);
+    askConfirm("Excluir lançamento?",'Excluir "'+payment.description+'" de '+fmtMoney(payment.amountCents)+"?","Excluir",function(){
+      deletePaymentOp(payment.id); ui.sheet=null; notify("Lançamento excluído.");
+    });
+  }
+  else if(act==="mark-paid"){ markPaymentPaidOp(id); notify("Recebimento registrado. Obrigada!"); }
+  else if(act==="pay-status"){ ui.sheet.f.status=el.getAttribute("data-status"); render(); }
+  else if(act==="clinic-suggestion"){ ui.sheet.f.clinicName=el.getAttribute("data-name"); render(); }
+  else if(act==="agenda-mode"){ ui.agendaMode=el.getAttribute("data-mode"); render(); }
+  else if(act==="agenda-shift"){ ui.agendaDate=addDays(ui.agendaDate,Number(el.getAttribute("data-days"))); render(); }
+  else if(act==="agenda-today"){ ui.agendaDate=todayStr(); render(); }
+  else if(act==="pkg-filter"){ ui.pkgFilter=el.getAttribute("data-filter"); render(); }
+  else if(act==="pay-filter"){ ui.payFilter=el.getAttribute("data-filter"); render(); }
+  else if(act==="pay-month-shift"){ ui.payMonth=shiftMonth(ui.payMonth,Number(el.getAttribute("data-delta"))); render(); }
+  else if(act==="pay-month-current"){ ui.payAllMonths=false; ui.payMonth=todayStr().slice(0,7); render(); }
+  else if(act==="pay-all-months"){ ui.payAllMonths=!ui.payAllMonths; render(); }
+  else if(act==="backup-export") exportBackup();
+  else if(act==="backup-import"){
+    var fileInput=document.getElementById("backup-file");
+    if(fileInput) fileInput.click();
+  }
+});
+document.addEventListener("input",function(ev){
+  var el=ev.target;
+  if(el.id==="client-search"){
+    ui.search=el.value;
+    var pos=el.selectionStart;
+    render();
+    var again=document.getElementById("client-search");
+    if(again){ again.focus(); try{again.setSelectionRange(pos,pos);}catch(e){} }
+    return;
+  }
+  if(el.getAttribute&&el.getAttribute("data-f")&&ui.sheet){
+    ui.sheet.f[el.getAttribute("data-f")]=el.value;
+    if(el.getAttribute("data-price")) ui.sheet.priceTouched=true;
+  }
+});
+document.addEventListener("change",function(ev){
+  var el=ev.target;
+  if(el.id==="backup-file"&&el.files&&el.files[0]){ importBackupFile(el.files[0]); el.value=""; return; }
+  if(el.id==="pay-month"&&el.value){ ui.payMonth=el.value; render(); return; }
+  if(el.getAttribute&&el.getAttribute("data-f-check")&&ui.sheet){
+    ui.sheet.f[el.getAttribute("data-f-check")]=el.checked; return;
+  }
+  if(el.getAttribute&&el.getAttribute("data-f")&&ui.sheet){
+    var key=el.getAttribute("data-f");
+    ui.sheet.f[key]=el.value;
+    if(ui.sheet.kind==="appointment"&&key==="clientId") ui.sheet.f.packageId=0;
+    if(ui.sheet.kind==="appointment"&&key==="serviceId"&&!ui.sheet.id){
+      var svc=byId(data.services,Number(el.value));
+      if(svc){
+        ui.sheet.f.duration=String(svc.durationMin);
+        if(Number(ui.sheet.f.packageId)===0) ui.sheet.f.price=moneyInput(svc.priceCents);
+      }
+    }
+    if(ui.sheet.kind==="package"&&(key==="serviceId"||key==="total")) suggestPackagePrice();
+    if(el.getAttribute("data-rerender")) render();
+  }
+});
+document.addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var form=ev.target.getAttribute("data-form");
+  var sh=ui.sheet; if(!sh) return;
+  var f=sh.f;
+  function fail(msg){ sh.error=msg; render(); }
+  if(form==="client"){
+    if(!f.name.trim()) return fail("Informe o nome da cliente.");
+    var wasEdit=!!sh.id;
+    saveClientOp(f,sh.id);
+    ui.sheet=null; if(wasEdit) ui.selectedClientId=null;
+    notify(wasEdit?"Cliente atualizada.":"Cliente cadastrada.");
+  }
+  else if(form==="service"){
+    if(!f.name.trim()) return fail("Informe o nome do serviço.");
+    if(parseMoney(f.price)===null) return fail("Valor inválido. Use algo como 120,00.");
+    var dur=Number(f.duration);
+    if(!isFinite(dur)||dur<5) return fail("Informe a duração em minutos.");
+    saveServiceOp(f,sh.id);
+    ui.sheet=null;
+    notify(sh.id?"Serviço atualizado.":"Serviço cadastrado.");
+  }
+  else if(form==="appointment"){
+    if(!Number(f.clientId)) return fail("Escolha a cliente.");
+    if(!byId(data.services,Number(f.serviceId))) return fail("Escolha o serviço. Cadastre um serviço antes, se precisar.");
+    if(Number(f.packageId)===0&&parseMoney(f.price)===null) return fail("Valor inválido. Use algo como 120,00.");
+    var errA=saveAppointmentOp(f,sh.id);
+    if(errA) return fail(errA);
+    ui.sheet=null;
+    notify(sh.id?"Agendamento atualizado.":"Agendamento criado.");
+  }
+  else if(form==="package"){
+    if(!Number(f.clientId)) return fail("Escolha a cliente.");
+    if(!byId(data.services,Number(f.serviceId))) return fail("Escolha o serviço.");
+    var total=Number(f.total), used=Number(f.used);
+    if(!isFinite(total)||total<1) return fail("Informe o número de sessões do pacote.");
+    if(used>total) return fail("Sessões usadas não podem passar do total.");
+    var priceCents=parseMoney(f.price);
+    var paidCents=sh.id?0:parseMoney(f.paid===""?f.price:f.paid);
+    if(priceCents===null||paidCents===null) return fail("Valor inválido. Use algo como 1.000,00.");
+    if(paidCents>priceCents) return fail("O valor recebido não pode passar do valor total.");
+    savePackageOp(f,sh.id);
+    ui.sheet=null;
+    notify(sh.id?"Pacote atualizado.":"Pacote vendido e lançado no financeiro.");
+  }
+  else if(form==="payment"){
+    if(!f.description.trim()) return fail("Descreva o lançamento.");
+    var cents=parseMoney(f.amount);
+    if(cents===null||cents<=0) return fail("Informe um valor maior que zero.");
+    savePaymentOp(f,sh.id,sh.preset);
+    ui.sheet=null;
+    notify(sh.id?"Lançamento atualizado.":"Lançamento registrado.");
+  }
+  else if(form==="settings"){
+    if(!f.clinicName.trim()) return fail("Informe o nome da clínica.");
+    if(!f.ownerName.trim()) return fail("Informe o nome da profissional.");
+    data.settings.clinicName=f.clinicName.trim();
+    data.settings.ownerName=f.ownerName.trim();
+    save();
+    ui.sheet=null;
+    notify("Configurações salvas.");
+  }
+});
+
+render();
+if("serviceWorker" in navigator && /github\.io$/.test(location.hostname)){
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+})();
+</script>
+</body>
+</html>
